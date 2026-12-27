@@ -78,10 +78,10 @@ export function FoodPage({ locale, plan, drawings, identifier }: FoodPagePropert
       </Section>
       <Section id="nutrition" title={words.nutritionTitle[locale]} description={words.foodNutritionDescription[locale]}>
         <div className={styles.pair}>
-          <Card title={words.per100Grams[locale]} description={null}>
+          <Card title={words.per100Grams[locale]} description={words.per100GramsDescription[locale]}>
             <NutrientTable locale={locale} nutrients={food.per100Grams} label={words.per100Grams[locale]} />
           </Card>
-          <Card title={portion} description={null}>
+          <Card title={portion} description={words.perPortionDescription[locale]}>
             <NutrientTable locale={locale} nutrients={foodNutrients(food, food.portion.grams)} label={portion} />
           </Card>
         </div>

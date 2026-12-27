@@ -137,10 +137,10 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
       </Section>
       <Section id="variations" title={words.variationsTitle[locale]} description={words.variationsDescription[locale]}>
         <div className={styles.pair}>
-          <Card title={words.easier[locale]} description={null}>
+          <Card title={words.easier[locale]} description={words.easierDescription[locale]}>
             <Variations locale={locale} plan={plan} items={exercise.easier} />
           </Card>
-          <Card title={words.harder[locale]} description={null}>
+          <Card title={words.harder[locale]} description={words.harderDescription[locale]}>
             <Variations locale={locale} plan={plan} items={exercise.harder} />
           </Card>
         </div>
