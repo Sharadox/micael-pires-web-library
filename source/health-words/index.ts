@@ -548,6 +548,12 @@ export const HEALTH_WORDS = {
     minutesActive: { en: "{minutes} min of work", pt: "{minutes} min de trabalho" },
     minutesWaiting: { en: "+ {minutes} min waiting", pt: "+ {minutes} min de espera" },
     servings: { en: "{servings} servings", pt: "{servings} doses" },
+    serving: { en: "1 serving", pt: "1 dose" },
+    overviewTitle: { en: "At a Glance", pt: "Em Resumo" },
+    overviewDescription: {
+      en: "Easy or Special, its time, servings and how long it keeps.",
+      pt: "Fácil ou Especial, o seu tempo, doses e quanto tempo se conserva.",
+    },
     perServing: { en: "Per Serving", pt: "Por Dose" },
     easyRecipes: { en: "Easy Recipes", pt: "Receitas Fáceis" },
     easyRecipesDescription: { en: "Fast and simple, for every day.", pt: "Rápidas e simples, para todos os dias." },

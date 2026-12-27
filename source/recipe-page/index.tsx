@@ -30,7 +30,7 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
   if (!recipe) throw new Error(`Unknown recipe "${identifier}".`);
   const title = recipe.title[locale];
   const sections = [
-    { id: "recipe", title: words.recipesTitle[locale] },
+    { id: "recipe", title: words.overviewTitle[locale] },
     { id: "ingredients", title: words.ingredientsTitle[locale] },
     { id: "steps", title: words.stepsTitle[locale] },
     { id: "why", title: words.whyTitle[locale] },
@@ -53,11 +53,7 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
         ),
       }}
     >
-      <Section
-        id="recipe"
-        title={words.recipesTitle[locale]}
-        description={HEALTH_WORDS.nutrition.recipesDescription[locale]}
-      >
+      <Section id="recipe" title={words.overviewTitle[locale]} description={words.overviewDescription[locale]}>
         <Card>
           <PlanPicture locale={locale} picture={recipe.picture} find={drawings.recipe} title={title} />
           <div className={styles.badges}>
@@ -69,7 +65,11 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
               {recipe.minutes.waiting > 0 &&
                 ` ${fillWords(words.minutesWaiting[locale], { minutes: recipe.minutes.waiting })}`}
             </StatusBadge>
-            <StatusBadge tone="neutral">{fillWords(words.servings[locale], { servings: recipe.servings })}</StatusBadge>
+            <StatusBadge tone="neutral">
+              {recipe.servings === 1
+                ? words.serving[locale]
+                : fillWords(words.servings[locale], { servings: recipe.servings })}
+            </StatusBadge>
             {recipe.keepsDays !== undefined && (
               <StatusBadge tone="neutral">{fillWords(words.keepsDays[locale], { days: recipe.keepsDays })}</StatusBadge>
             )}

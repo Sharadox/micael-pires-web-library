@@ -39,7 +39,12 @@ export function LineChart({ label, points, columns, empty }: LineChartProperties
           <g key={point.key}>
             <circle className={styles.point} cx={x(index)} cy={y(point.value)} r={3} />
             {written.has(index) && (
-              <text className={styles.value} x={x(index)} y={y(point.value) - 7} textAnchor="middle">
+              <text
+                className={styles.value}
+                x={x(index)}
+                y={y(point.value) - 7}
+                textAnchor={last > 0 && index === last ? "end" : last > 0 && index === 0 ? "start" : "middle"}
+              >
                 {point.valueText}
               </text>
             )}

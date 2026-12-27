@@ -37,7 +37,7 @@ export function EncryptionPanel({ locale }: EncryptionPanelProperties) {
   return (
     <div className={styles.stack}>
       <RecordsGate locale={locale}>
-        <Card title={words.encryptionTitle[locale]} description={words.encryptionDescription[locale]} action={badge}>
+        <Card action={badge}>
           <div className={styles.body}>
             <p className={styles.warning}>{words.browserWarning[locale]}</p>
             <p>

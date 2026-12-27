@@ -25,7 +25,7 @@ export function BarChart({ label, bars, columns, empty }: BarChartProperties) {
       <svg
         viewBox={`0 0 ${width} ${TOP + HEIGHT + BOTTOM}`}
         aria-hidden="true"
-        style={{ maxWidth: `${Math.max(width * 1.6, 240)}px` }}
+        style={{ maxWidth: `${Math.round(width * 1.6)}px` }}
       >
         <line className={styles.axis} x1={0} x2={width} y1={TOP + HEIGHT} y2={TOP + HEIGHT} />
         {bars.map((bar, index) => {

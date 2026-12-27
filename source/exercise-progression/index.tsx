@@ -23,7 +23,7 @@ const words = HEALTH_WORDS.training;
 export function ExerciseProgression({ locale, program, exercise }: ExerciseProgressionProperties) {
   const { days, profile } = useHealthData();
   const fallback = (
-    <Card title={words.progressionTitle[locale]} description={words.progressionDescription[locale]}>
+    <Card>
       <SkeletonValue width="100%" />
     </Card>
   );
@@ -37,7 +37,7 @@ export function ExerciseProgression({ locale, program, exercise }: ExerciseProgr
     : [];
   return (
     <RecordsGate locale={locale} fallback={fallback}>
-      <Card title={words.progressionTitle[locale]} description={words.progressionDescription[locale]}>
+      <Card>
         {amounts.length === 0 ? (
           <p>{words.progressionEmpty[locale]}</p>
         ) : (

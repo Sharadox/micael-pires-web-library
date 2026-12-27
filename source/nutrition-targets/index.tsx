@@ -78,7 +78,7 @@ export function NutritionTargets({ locale, sources }: NutritionTargetsProperties
             <p className={styles.value}>{formatNutrient("energyKilocalories", targets.dailyKilocalories, region)}</p>
           </Card>
         </div>
-        <Card title={words.targetsTitle[locale]} description={words.targetsDescription[locale]}>
+        <Card>
           <ul className={styles.list} aria-label={words.targetsTitle[locale]}>
             {targets.targets.map((target) => {
               const source = sources.find((item) => item.identifier === target.source);

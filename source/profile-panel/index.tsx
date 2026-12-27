@@ -80,14 +80,14 @@ export function ProfilePanel({ locale }: ProfilePanelProperties) {
   };
 
   const fallback = (
-    <Card title={words.profileTitle[locale]} description={words.profileDescription[locale]} action={badge}>
+    <Card action={badge}>
       <SkeletonValue width="100%" />
     </Card>
   );
 
   return (
     <RecordsGate locale={locale} fallback={fallback}>
-      <Card title={words.profileTitle[locale]} description={words.profileDescription[locale]} action={badge}>
+      <Card action={badge}>
         {profile ? (
           <EditablePanel
             words={panelWords}
