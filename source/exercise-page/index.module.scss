@@ -1,0 +1,83 @@
+.figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: 100%;
+  @media (min-width: 720px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+}
+.big {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto;
+}
+.still {
+  width: 100%;
+  height: auto;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding-inline-start: 1.4em;
+  text-align: start;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.terms {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 10px 20px;
+  width: 100%;
+  margin: 0;
+  text-align: start;
+  dt {
+    color: var(--interface-text-soft, currentColor);
+  }
+  dd {
+    margin: 0;
+  }
+}
+.variations {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.doses {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--interface-line, rgb(128 128 128 / 30%));
+  }
+  span:last-child {
+    color: var(--interface-text-soft, currentColor);
+  }
+}
