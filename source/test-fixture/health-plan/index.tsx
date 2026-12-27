@@ -197,7 +197,7 @@ export const PLAN: HealthPlan = {
       description: text("Oats."),
       style: "easy",
       slots: ["breakfast"],
-      picture: { kind: "drawing", source: "/porridge.svg", alternative: text("A bowl") },
+      picture: { kind: "drawing", source: "porridge", alternative: text("A bowl") },
       servings: 1,
       minutes: { active: 5, waiting: 0 },
       ingredients: [
@@ -251,7 +251,7 @@ export const PLAN: HealthPlan = {
       title: text("Oats"),
       description: text("Whole oats."),
       category: "grain",
-      picture: { kind: "drawing", source: "/oats.svg", alternative: text("Oats") },
+      picture: { kind: "drawing", source: "oats", alternative: text("Oats") },
       state: "dry",
       per100Grams: { energyKilocalories: 380, proteinGrams: 13, fiberGrams: 10, ironMilligrams: 4 },
       portion: { grams: 50, words: text("half a cup") },

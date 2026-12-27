@@ -123,6 +123,20 @@ export const FOOD_CATEGORY_WORDS: NameWords<FoodCategory> = {
   condiment: { en: "Seasonings", pt: "Temperos" },
 };
 
+/** What each aisle of foods brings to the plan, one sentence each. */
+export const FOOD_CATEGORY_DESCRIPTIONS: NameWords<FoodCategory> = {
+  legume: { en: "Beans and lentils: protein, lysine, iron and fiber.", pt: "Feijão e lentilhas: proteína, lisina, ferro e fibra." },
+  soy: { en: "Tofu and soy: complete protein and calcium.", pt: "Tofu e soja: proteína completa e cálcio." },
+  grain: { en: "Oats, rice and pasta: steady energy and fiber.", pt: "Aveia, arroz e massa: energia estável e fibra." },
+  vegetable: { en: "Vegetables and greens: vitamins, minerals and color.", pt: "Legumes e verduras: vitaminas, minerais e cor." },
+  fruit: { en: "Fruit: vitamin C (which helps take in iron) and quick energy.", pt: "Fruta: vitamina C (que ajuda a absorver o ferro) e energia rápida." },
+  seed: { en: "Seeds: omega-3, zinc, iron and healthy fats.", pt: "Sementes: ómega-3, zinco, ferro e gorduras saudáveis." },
+  nut: { en: "Nuts: selenium, healthy fats and energy.", pt: "Frutos secos: selénio, gorduras saudáveis e energia." },
+  cacao: { en: "Pure cacao: magnesium, iron and flavor.", pt: "Cacau puro: magnésio, ferro e sabor." },
+  drink: { en: "Drinks that add to the day.", pt: "Bebidas que acrescentam ao dia." },
+  condiment: { en: "Seasonings, including the iodized salt that brings iodine.", pt: "Temperos, incluindo o sal iodado que traz o iodo." },
+};
+
 /** The names of the days of the week, Monday (1) to Sunday (7). */
 export const WEEKDAY_WORDS: Readonly<Record<1 | 2 | 3 | 4 | 5 | 6 | 7, HealthText>> = {
   1: { en: "Monday", pt: "Segunda-Feira" },
@@ -499,6 +513,15 @@ export const HEALTH_WORDS = {
     minutesWaiting: { en: "+ {minutes} min waiting", pt: "+ {minutes} min de espera" },
     servings: { en: "{servings} servings", pt: "{servings} doses" },
     perServing: { en: "Per Serving", pt: "Por Dose" },
+    easyRecipes: { en: "Easy Recipes", pt: "Receitas Fáceis" },
+    easyRecipesDescription: { en: "Fast and simple, for every day.", pt: "Rápidas e simples, para todos os dias." },
+    specialRecipes: { en: "Special Recipes", pt: "Receitas Especiais" },
+    specialRecipesDescription: {
+      en: "A little more time, for the days you want something you like more.",
+      pt: "Um pouco mais de tempo, para os dias em que quer algo de que gosta mais.",
+    },
+    habitsPlanTitle: { en: "Every Day, Too", pt: "Também Todos os Dias" },
+    habitsPlanDescription: { en: "The small habits that complete the plan.", pt: "Os pequenos hábitos que completam o plano." },
     keepsDays: { en: "Keeps {days} days in the fridge", pt: "Dura {days} dias no frigorífico" },
     foodsTitle: { en: "Foods", pt: "Alimentos" },
     foodsDescription: {

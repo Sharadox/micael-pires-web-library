@@ -1,0 +1,21 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-align: start;
+}
+.picture {
+  max-height: 180px;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.facts {
+  margin: 0;
+  color: var(--interface-text-soft, currentColor);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
