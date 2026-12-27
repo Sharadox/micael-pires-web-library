@@ -1,0 +1,33 @@
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  width: 100%;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--interface-line, rgb(128 128 128 / 30%));
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  span {
+    color: var(--interface-text-soft, currentColor);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+}

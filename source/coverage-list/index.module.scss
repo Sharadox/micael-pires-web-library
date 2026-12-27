@@ -1,0 +1,35 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.name {
+  font-weight: 600;
+}
+.value {
+  color: var(--interface-text-soft, currentColor);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  margin: 0;
+  color: var(--interface-text-soft, currentColor);
+  font-size: 13px;
+}

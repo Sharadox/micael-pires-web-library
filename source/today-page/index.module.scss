@@ -1,0 +1,14 @@
+.date {
+  margin: 0;
+  color: var(--interface-text-soft, currentColor);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
