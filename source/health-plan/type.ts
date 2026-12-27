@@ -19,8 +19,8 @@ export type PlanSource = {
   identifier: string;
   title: string;
   authors: string;
-  publication: string;
-  year: number;
+  publication?: string;
+  year?: number;
   doi?: string;
   address: string;
   /** What the plan takes from it. */

@@ -124,7 +124,7 @@ export function HealthDataProvider({ locale, api: given, today: fixedToday, chil
       if (!opened) return false;
       try {
         await act(opened);
-        if (done) notify(done, "success");
+        notify(done, "success");
         return true;
       } catch {
         notify(words.vault.failed[locale], "error");
