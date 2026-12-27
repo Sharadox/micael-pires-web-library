@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/micael-pires-web-library`, newest first.
 
+## 0.1.1
+
+The exercise page's moving figure holds still when the visitor asks for less motion (it always moved before).
+
 ## 0.1.0
 
 The content and interface of application.micaelpires.com: a zero-equipment push/pull/legs training plan (74
