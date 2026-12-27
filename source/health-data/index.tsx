@@ -119,7 +119,7 @@ export function HealthDataProvider({ locale, api: given, today: fixedToday, chil
     });
 
   const run = useCallback(
-    async (act: (opened: OpenVault) => Promise<unknown>, done?: string) => {
+    async (act: (opened: OpenVault) => Promise<unknown>, done: string) => {
       const opened = vault.current;
       if (!opened) return false;
       try {

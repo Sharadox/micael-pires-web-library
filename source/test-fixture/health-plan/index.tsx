@@ -23,7 +23,7 @@ const exercise = (
   identifier: string,
   category: Exercise["category"],
   measure: Exercise["measure"],
-  extra: Partial<Exercise<"en" | "pt">> = {},
+  extra: Partial<Exercise<"en" | "pt"> & { sources: readonly string[] }> = {},
 ): Exercise<"en" | "pt"> => ({
   identifier,
   title: text(identifier.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())),

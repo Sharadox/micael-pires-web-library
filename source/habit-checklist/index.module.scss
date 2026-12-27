@@ -1,0 +1,26 @@
+.habits {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  p {
+    margin: 0 0 0 32px;
+    color: var(--interface-text-soft, currentColor);
+    font-size: 14px;
+  }
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}

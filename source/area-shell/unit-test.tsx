@@ -88,7 +88,7 @@ test("a jump glides and marks; reading further down moves the mark; the bottom m
   expect(within(sections).getByRole("link", { name: "Sources" }).getAttribute("aria-current")).toBe("true");
   fireEvent.click(within(sections).getByRole("link", { name: "Guidance" }), { ctrlKey: true });
   expect(glideTo).toHaveBeenCalledTimes(2);
-  fireEvent.click(within(sections).getByRole("link", { name: "Week" === "x" ? "" : "The Week" }));
+  fireEvent.click(within(sections).getByRole("link", { name: "The Week" }));
   act(() => vi.advanceTimersByTime(3000));
   expect(disconnect).toHaveBeenCalled();
 });
