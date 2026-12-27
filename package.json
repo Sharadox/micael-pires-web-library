@@ -66,10 +66,10 @@
     "@sharadox/interface-web-library": "0.7.0-development.131",
     "@sharadox/internationalization-web-library": "^0.5.2",
     "@sharadox/micael-pires-brand-web-library": "^0.2.0",
-    "@sharadox/nutrition-web-library": "link:../../../nutrition-web-library",
+    "@sharadox/nutrition-web-library": "0.1.0-development.0",
     "@sharadox/scroll-web-library": "^0.7.4",
     "@sharadox/sharadox-web-library": "^0.62.0",
-    "@sharadox/training-web-library": "link:../../../training-web-library",
+    "@sharadox/training-web-library": "0.1.0-development.0",
     "@sharadox/web-library": "^0.12.1"
   },
   "devDependencies": {

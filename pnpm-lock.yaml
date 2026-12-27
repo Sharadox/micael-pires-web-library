@@ -24,8 +24,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0(react@19.3.1)
       '@sharadox/nutrition-web-library':
-        specifier: link:../../../nutrition-web-library
-        version: link:../../../nutrition-web-library
+        specifier: 0.1.0-development.0
+        version: 0.1.0-development.0(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)
       '@sharadox/scroll-web-library':
         specifier: ^0.7.4
         version: 0.7.4(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)
@@ -33,8 +33,8 @@ importers:
         specifier: ^0.62.0
         version: 0.62.0(@react-three/fiber@9.8.2(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.180.0))(@types/node@26.6.6)(@types/react@19.3.0)(eslint@9.39.5)(kysely@0.28.21)(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.180.0)
       '@sharadox/training-web-library':
-        specifier: link:../../../training-web-library
-        version: link:../../../training-web-library
+        specifier: 0.1.0-development.0
+        version: 0.1.0-development.0(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)
       '@sharadox/web-library':
         specifier: ^0.12.1
         version: 0.12.1
@@ -1084,6 +1084,15 @@ packages:
       react:
         optional: true
 
+  '@sharadox/nutrition-web-library@0.1.0-development.0':
+    resolution: {integrity: sha512-X2fcsLZ5X3LtIQrBbxUangYnZNWURSrxqDv5W2Lbp/rwPX1UpX0fegUIuMd8NgTP/dpcudHWV/v2XmU576h3yQ==}
+    engines: {node: '>=26'}
+    peerDependencies:
+      react: '>=19'
+    peerDependenciesMeta:
+      react:
+        optional: true
+
   '@sharadox/pointer-web-library@0.5.1':
     resolution: {integrity: sha512-uTJ1a8zVD0mA0ki21feoAEujd+LMP/W249/NPKvlSVDFJdcwpolXLqtgEFGQ5JFu9x1tAF0gKKy+HJm3UMcArw==}
     engines: {node: '>=26'}
@@ -1172,6 +1181,15 @@ packages:
     engines: {node: '>=26'}
     peerDependencies:
       react: '>=19'
+
+  '@sharadox/training-web-library@0.1.0-development.0':
+    resolution: {integrity: sha512-F8Ym86E5I5hqP/wMGd6+5qZVYkD+Oa/xdLCoClYPXoRf7pbchYHve2Gk/xVDn6zWpykc1VBWCJ4jv76f8xsyUQ==}
+    engines: {node: '>=26'}
+    peerDependencies:
+      react: '>=19'
+    peerDependenciesMeta:
+      react:
+        optional: true
 
   '@sharadox/turborepo-configuration-web-library@0.1.4':
     resolution: {integrity: sha512-HvLEItkOWwcKSkm4r9k23RLGJ4O9YedyNZxKdoyHQN8s5VeT3kzST8NgzvJSiAAxUS5DnmaqKDfWzykArdB8HA==}
@@ -3701,6 +3719,15 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
+  '@sharadox/nutrition-web-library@0.1.0-development.0(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)':
+    dependencies:
+      '@sharadox/internationalization-web-library': 0.5.2(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)
+      '@sharadox/web-library': 0.11.1
+    optionalDependencies:
+      react: 19.3.1
+    transitivePeerDependencies:
+      - next
+
   '@sharadox/pointer-web-library@0.5.1(react@19.3.1)':
     dependencies:
       '@sharadox/web-library': 0.12.1
@@ -3817,6 +3844,15 @@ snapshots:
     dependencies:
       '@sharadox/web-library': 0.12.1
       react: 19.3.1
+
+  '@sharadox/training-web-library@0.1.0-development.0(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)':
+    dependencies:
+      '@sharadox/internationalization-web-library': 0.5.2(next@16.4.5(@babel/core@7.29.13)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))(react@19.3.1)
+      '@sharadox/web-library': 0.11.1
+    optionalDependencies:
+      react: 19.3.1
+    transitivePeerDependencies:
+      - next
 
   '@sharadox/turborepo-configuration-web-library@0.1.4(turbo@2.11.13)':
     dependencies:
