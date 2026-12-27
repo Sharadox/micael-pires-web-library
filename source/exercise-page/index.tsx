@@ -99,7 +99,7 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
       <Section id="movement" title={words.movementTitle[locale]} description={words.movementDescription[locale]}>
         <div className={styles.figures}>
           <Card>
-            <MovementFigure figure={exercise.figure} title={title} className={styles.big} animated />
+            <MovementFigure figure={exercise.figure} title={title} className={styles.big} />
           </Card>
           <Card title={words.stillPoses[locale]} description={words.stillPosesDescription[locale]}>
             <MovementFigure

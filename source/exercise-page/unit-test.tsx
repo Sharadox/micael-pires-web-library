@@ -46,3 +46,9 @@ test("an exercise outside the week, without secondary muscles or sources; an unk
   expect(screen.getByText("Repetições · Cada lado")).toBeTruthy();
   expect(() => ExercisePage({ locale: "en", plan: PLAN, identifier: "nope" })).toThrow('Unknown exercise "nope".');
 });
+
+test("the moving figure holds still when the visitor asks for less motion", async () => {
+  installBrowserEnvironment({ reducedMotion: true });
+  await renderWithRecords(<ExercisePage locale="en" plan={PLAN} identifier="push-up" />, { profile: PROFILE });
+  expect(screen.getByRole("img", { name: "Push Up" }).querySelector("animate")).toBeNull();
+});
