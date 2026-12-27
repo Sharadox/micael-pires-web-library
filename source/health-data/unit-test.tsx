@@ -130,7 +130,10 @@ test("profile, device, phrase, photos, export and import", async () => {
   await waitFor(() => expect(probe()).toMatch(/^empty/));
   const phrase = createRecoveryPhrase();
   await act(async () => void (await data.setUp(phrase, true)));
+  await act(async () => expect(await data.saveProfile(PROFILE, { quiet: true })).toBe(true));
+  expect(screen.queryByText("Profile saved.")).toBeNull();
   await act(async () => expect(await data.saveProfile(PROFILE)).toBe(true));
+  expect(screen.getByText("Profile saved.")).toBeTruthy();
   expect(data.profile).toEqual(PROFILE);
   await act(async () => expect(await data.setDeviceUnlocked(false)).toBe(true));
   expect(data.deviceUnlocked).toBe(false);
@@ -164,6 +167,7 @@ test("a record that can't be read shows a notification; setting up and keeping a
         const vault = await api.setUp(phrase);
         vault.readDays = () => Promise.reject(new Error("tampered"));
         vault.keepDeviceUnlocked = () => Promise.reject(new Error("no"));
+        vault.writeProfile = () => Promise.reject(new Error("no"));
         return vault;
       },
     };
@@ -178,6 +182,8 @@ test("a record that can't be read shows a notification; setting up and keeping a
   await act(async () => expect(await data.setUp(phrase, false)).toBe(true));
   expect(screen.getByText("That didn't work. Please try again.")).toBeTruthy();
   expect(probe()).toMatch(/^unlocked/);
+  await act(async () => expect(await data.saveProfile(PROFILE, { quiet: true })).toBe(false));
+  expect(screen.getAllByText("That didn't work. Please try again.")).toHaveLength(1);
   cleanup();
   const opened = freshApi();
   const phraseTwo = createRecoveryPhrase();

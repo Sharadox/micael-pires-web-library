@@ -1,0 +1,25 @@
+.terms {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 8px 20px;
+  width: 100%;
+  margin: 0;
+  text-align: start;
+  dt {
+    color: var(--interface-text-soft, currentColor);
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}

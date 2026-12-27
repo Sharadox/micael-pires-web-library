@@ -44,7 +44,8 @@ export type HealthDataValue = {
    * last saved and a notification says so. Answers whether it was saved.
    */
   changeDay(date: string, key: string, change: (day: HealthDay) => HealthDay, done?: string): Promise<boolean>;
-  saveProfile(profile: HealthProfile): Promise<boolean>;
+  /** Saves the profile; `quiet` leaves the notifications to the caller (a panel that shows its own). */
+  saveProfile(profile: HealthProfile, options?: { quiet?: boolean }): Promise<boolean>;
   /** Downloads the export file; answers whether it did. */
   exportData(): Promise<boolean>;
   importData(file: unknown, phrase: string): Promise<boolean>;

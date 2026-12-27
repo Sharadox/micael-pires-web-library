@@ -43,6 +43,8 @@ export async function renderWithRecords(node: ReactNode, options: RecordsOptions
       const vault = (await api.unlockOnDevice())!;
       const writeDay = vault.writeDay.bind(vault);
       vault.writeDay = (day) => (failSaving?.() ? Promise.reject(new Error("full")) : writeDay(day));
+      const writeProfile = vault.writeProfile.bind(vault);
+      vault.writeProfile = (next) => (failSaving?.() ? Promise.reject(new Error("full")) : writeProfile(next));
       const writePhoto = vault.writePhoto.bind(vault);
       vault.writePhoto = (photo) => (failSaving?.() ? Promise.reject(new Error("full")) : writePhoto(photo));
       const deletePhoto = vault.deletePhoto.bind(vault);

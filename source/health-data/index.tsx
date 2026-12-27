@@ -119,15 +119,16 @@ export function HealthDataProvider({ locale, api: given, today: fixedToday, chil
     });
 
   const run = useCallback(
-    async (act: (opened: OpenVault) => Promise<unknown>, done: string) => {
+    // `done` null: the caller says what happened itself, success or failure.
+    async (act: (opened: OpenVault) => Promise<unknown>, done: string | null) => {
       const opened = vault.current;
       if (!opened) return false;
       try {
         await act(opened);
-        notify(done, "success");
+        if (done !== null) notify(done, "success");
         return true;
       } catch {
-        notify(words.vault.failed[locale], "error");
+        if (done !== null) notify(words.vault.failed[locale], "error");
         return false;
       }
     },
@@ -209,11 +210,14 @@ export function HealthDataProvider({ locale, api: given, today: fixedToday, chil
         notify(words.vault.locked[locale], "info");
       },
       changeDay,
-      saveProfile: (next) =>
-        run(async (opened) => {
-          await opened.writeProfile(next);
-          setProfile(next);
-        }, words.data.profileSaved[locale]),
+      saveProfile: (next, { quiet = false } = {}) =>
+        run(
+          async (opened) => {
+            await opened.writeProfile(next);
+            setProfile(next);
+          },
+          quiet ? null : words.data.profileSaved[locale],
+        ),
       exportData: () =>
         run(async (opened) => {
           const now = new Date().toISOString();
