@@ -88,6 +88,30 @@ test("set-up asks three words back, refuses wrong ones, then sets up and closes"
   expect(onClose).toHaveBeenCalled();
 });
 
+test("a new phrase: the same steps, titled for it, without the device choice", async () => {
+  const onSetUp = vi.fn(async () => true);
+  wrap(
+    <SetUpDialog
+      locale="en"
+      open
+      replacing
+      onClose={() => {}}
+      onSetUp={onSetUp}
+      createPhrase={() => PHRASE}
+      pickWords={() => [0, 5, 23]}
+    />,
+  );
+  expect(screen.getByRole("heading", { name: "New Recovery Phrase" })).toBeTruthy();
+  fireEvent.click(screen.getByLabelText(UNDERSTAND));
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  expect(screen.queryByLabelText("Keep This Device Unlocked")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Word 1"), { target: { value: "word1" } });
+  fireEvent.change(screen.getByLabelText("Word 6"), { target: { value: "word6" } });
+  fireEvent.change(screen.getByLabelText("Word 24"), { target: { value: "word24" } });
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "Use the New Phrase" })));
+  expect(onSetUp).toHaveBeenCalledWith(PHRASE, true);
+});
+
 test("set-up stays open when it fails, goes back to the words, and starts over once closed", async () => {
   const onClose = vi.fn();
   const create = vi.fn(() => PHRASE);

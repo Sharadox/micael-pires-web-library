@@ -51,7 +51,7 @@ export function FoodPage({ locale, plan, drawings, identifier }: FoodPagePropert
       }}
     >
       <Section id="food" title={words.aboutFoodTitle[locale]} description={words.aboutFoodDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <PlanPicture locale={locale} picture={food.picture} find={drawings.food} title={title} />
           <div className={styles.badges}>
             <StatusBadge tone="neutral">{FOOD_CATEGORY_WORDS[food.category][locale]}</StatusBadge>
@@ -70,7 +70,7 @@ export function FoodPage({ locale, plan, drawings, identifier }: FoodPagePropert
         </Card>
       </Section>
       <Section id="why" title={words.whyTitle[locale]} description={words.foodWhyDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <div className={styles.text}>
             <p>{food.why[locale]}</p>
           </div>
@@ -89,7 +89,7 @@ export function FoodPage({ locale, plan, drawings, identifier }: FoodPagePropert
       </Section>
       <Section id="used-in" title={words.usedIn[locale]} description={words.usedInDescription[locale]}>
         {recipes.length === 0 ? (
-          <Card title={undefined}>
+          <Card>
             <p>{words.notUsed[locale]}</p>
           </Card>
         ) : (

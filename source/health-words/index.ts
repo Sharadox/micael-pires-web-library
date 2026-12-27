@@ -251,6 +251,7 @@ export const HEALTH_WORDS = {
       pt: "Só num dispositivo só seu: abre os seus registos aqui sem a frase.",
     },
     finish: { en: "Finish Set-Up", pt: "Concluir a Configuração" },
+    replaceFinish: { en: "Use the New Phrase", pt: "Usar a Nova Frase" },
     finishing: { en: "Encrypting…", pt: "A Encriptar…" },
     setUpDone: {
       en: "Your records are set up and encrypted.",
@@ -759,6 +760,10 @@ export const HEALTH_WORDS = {
     exportReminder: {
       en: "It has been more than a week since your last export. Export now to keep a copy.",
       pt: "Passou mais de uma semana desde a última exportação. Exporte agora para guardar uma cópia.",
+    },
+    exportFirstReminder: {
+      en: "Export now to keep a copy outside this browser, and again every week.",
+      pt: "Exporte agora para guardar uma cópia fora deste navegador, e de novo todas as semanas.",
     },
     export: { en: "Export", pt: "Exportar" },
     exported: {

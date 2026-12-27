@@ -48,6 +48,7 @@ export function SetUpDialog({
   open,
   onClose,
   onSetUp,
+  replacing = false,
   createPhrase = createRecoveryPhrase,
   pickWords = randomWords,
 }: SetUpDialogProperties) {
@@ -93,7 +94,7 @@ export function SetUpDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={words.setUpTitle[locale]}
+      title={replacing ? HEALTH_WORDS.data.newPhrase[locale] : words.setUpTitle[locale]}
       closeLabel={HEALTH_WORDS.site.close[locale]}
       wide
     >
@@ -149,18 +150,22 @@ export function SetUpDialog({
               onChange={(event) => setTyped({ ...typed, [place]: event.target.value })}
             />
           ))}
-          <Checkbox
-            label={words.keepDevice[locale]}
-            checked={keepDevice}
-            onChange={(event) => setKeepDevice(event.target.checked)}
-          />
-          <p>{words.keepDeviceHint[locale]}</p>
+          {!replacing && (
+            <>
+              <Checkbox
+                label={words.keepDevice[locale]}
+                checked={keepDevice}
+                onChange={(event) => setKeepDevice(event.target.checked)}
+              />
+              <p>{words.keepDeviceHint[locale]}</p>
+            </>
+          )}
           <div className={styles.actions}>
             <Button look="plain" type="button" onClick={() => setStep("words")}>
               {HEALTH_WORDS.site.back[locale]}
             </Button>
             <Button look="primary" type="submit" pending={pending} pendingLabel={words.finishing[locale]}>
-              {words.finish[locale]}
+              {(replacing ? words.replaceFinish : words.finish)[locale]}
             </Button>
           </div>
         </form>

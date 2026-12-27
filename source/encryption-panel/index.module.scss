@@ -1,0 +1,25 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  text-align: start;
+  p {
+    margin: 0;
+  }
+}
+.warning {
+  padding: 12px;
+  border: 1px solid var(--interface-line, currentColor);
+  border-radius: var(--interface-small-radius, 8px);
+}
+.soft {
+  color: var(--interface-text-soft, currentColor);
+  font-size: 14px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}

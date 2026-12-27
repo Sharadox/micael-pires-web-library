@@ -58,7 +58,7 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
         title={words.recipesTitle[locale]}
         description={HEALTH_WORDS.nutrition.recipesDescription[locale]}
       >
-        <Card title={undefined}>
+        <Card>
           <PlanPicture locale={locale} picture={recipe.picture} find={drawings.recipe} title={title} />
           <div className={styles.badges}>
             <StatusBadge tone={recipe.style === "special" ? "accent" : "neutral"}>
@@ -81,7 +81,7 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
         title={words.ingredientsTitle[locale]}
         description={words.ingredientsDescription[locale]}
       >
-        <Card title={undefined}>
+        <Card>
           <ul className={styles.ingredients} aria-label={words.ingredientsTitle[locale]}>
             {recipe.ingredients.map((ingredient, index) => {
               const food = plan.foods.find((item) => item.identifier === ingredient.food)!;
@@ -99,7 +99,7 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
         </Card>
       </Section>
       <Section id="steps" title={words.stepsTitle[locale]} description={words.stepsDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <ol className={styles.list}>
             {recipe.steps.map((step, index) => (
               <li key={index}>{step[locale]}</li>
@@ -108,13 +108,13 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
         </Card>
       </Section>
       <Section id="why" title={words.whyTitle[locale]} description={words.whyDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <p className={styles.text}>{recipe.why[locale]}</p>
         </Card>
       </Section>
       {recipe.tips.length > 0 && (
         <Section id="tips" title={words.tipsTitle[locale]} description={words.tipsDescription[locale]}>
-          <Card title={undefined}>
+          <Card>
             <ul className={styles.list}>
               {recipe.tips.map((tip, index) => (
                 <li key={index}>{tip[locale]}</li>
@@ -124,7 +124,7 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
         </Section>
       )}
       <Section id="nutrition" title={words.nutritionTitle[locale]} description={words.nutritionDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <NutrientTable
             locale={locale}
             nutrients={servingNutrients(recipe, plan.foods)}
@@ -138,7 +138,7 @@ export function RecipePage({ locale, plan, drawings, identifier }: RecipePagePro
         description={words.photoDescription[locale]}
         action={<EncryptionBadge kind="end-to-end" words={ENCRYPTION_BADGE_WORDS[locale]} />}
       >
-        <Card title={undefined}>
+        <Card>
           <RecipePhoto locale={locale} recipe={recipe.identifier} title={title} />
         </Card>
       </Section>

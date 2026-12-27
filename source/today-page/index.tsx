@@ -159,7 +159,7 @@ export function TodayPage({ locale, plan }: TodayPageProperties) {
           description={words.coverageDescription[locale]}
           action={badge}
         >
-          <Card title={undefined}>
+          <Card>
             {targets ? (
               <CoverageList
                 locale={locale}

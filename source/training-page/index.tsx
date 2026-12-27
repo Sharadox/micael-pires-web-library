@@ -126,7 +126,7 @@ export function TrainingPage({ locale, plan }: TrainingPageProperties) {
         <GuidanceList locale={locale} guidance={plan.trainingGuidance} sources={plan.trainingSources} />
       </Section>
       <Section id="sources" title={words.sourcesTitle[locale]} description={words.sourcesDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <SourceList locale={locale} sources={plan.trainingSources} label={words.sourcesTitle[locale]} />
         </Card>
       </Section>

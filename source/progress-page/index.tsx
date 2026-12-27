@@ -67,7 +67,7 @@ export function ProgressPage({ locale, plan }: ProgressPageProperties) {
     </RecordsGate>
   );
   const profileNote = (
-    <Card title={undefined}>
+    <Card>
       <p className={styles.note}>{words.noProfile[locale]}</p>
     </Card>
   );
@@ -125,7 +125,7 @@ export function ProgressPage({ locale, plan }: ProgressPageProperties) {
       >
         {gated(
           needsProfile(() => (
-            <Card title={undefined}>
+            <Card>
               <BarChart
                 label={words.sessionsTitle[locale]}
                 columns={[words.week[locale], words.done[locale], words.planned[locale]]}
@@ -181,7 +181,7 @@ export function ProgressPage({ locale, plan }: ProgressPageProperties) {
         )}
       </Section>
       <Section id="ramp" title={words.rampTitle[locale]} description={words.rampDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <p className={styles.note}>
             {flagged ? fillWords(words.rampFlagged[locale], { week: flagged.week }) : words.rampFine[locale]}
           </p>
@@ -212,7 +212,7 @@ export function ProgressPage({ locale, plan }: ProgressPageProperties) {
               targets = nutritionTargets(profile.nutrition, today).targets;
             } catch {
               return (
-                <Card title={undefined}>
+                <Card>
                   <p className={styles.note}>{HEALTH_WORDS.data.tooYoung[locale]}</p>
                 </Card>
               );
@@ -292,7 +292,7 @@ export function ProgressPage({ locale, plan }: ProgressPageProperties) {
               })
               .filter((entry) => entry.best !== undefined);
             return (
-              <Card title={undefined}>
+              <Card>
                 {bests.length === 0 ? (
                   <p className={styles.note}>{words.emptyDescription[locale]}</p>
                 ) : (
@@ -317,7 +317,7 @@ export function ProgressPage({ locale, plan }: ProgressPageProperties) {
           (() => {
             const flags = painFlags(training).toReversed();
             return (
-              <Card title={undefined}>
+              <Card>
                 {flags.length === 0 ? (
                   <p className={styles.note}>{words.noPain[locale]}</p>
                 ) : (

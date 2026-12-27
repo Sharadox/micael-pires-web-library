@@ -98,7 +98,7 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
     >
       <Section id="movement" title={words.movementTitle[locale]} description={words.movementDescription[locale]}>
         <div className={styles.figures}>
-          <Card title={undefined}>
+          <Card>
             <MovementFigure figure={exercise.figure} title={title} className={styles.big} animated />
           </Card>
           <Card title={words.stillPoses[locale]} description={words.stillPosesDescription[locale]}>
@@ -112,7 +112,7 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
         </div>
       </Section>
       <Section id="steps" title={words.stepsTitle[locale]} description={words.stepsDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <ol className={styles.list}>
             {exercise.steps.map((step, index) => (
               <li key={index}>{step[locale]}</li>
@@ -121,7 +121,7 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
         </Card>
       </Section>
       <Section id="mistakes" title={words.mistakesTitle[locale]} description={words.mistakesDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <ul className={styles.list}>
             {exercise.mistakes.map((mistake, index) => (
               <li key={index}>{mistake[locale]}</li>
@@ -146,7 +146,7 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
         </div>
       </Section>
       <Section id="details" title={words.detailsTitle[locale]} description={words.detailsDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <dl className={styles.terms}>
             <dt>{words.qualities[locale]}</dt>
             <dd>{exercise.qualities.map((quality) => QUALITY_WORDS[quality][locale]).join(", ")}</dd>
@@ -170,7 +170,7 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
       </Section>
       <Section id="week" title={words.placesTitle[locale]} description={words.placesDescription[locale]}>
         {places.length === 0 ? (
-          <Card title={undefined}>
+          <Card>
             <p>{words.notInWeek[locale]}</p>
           </Card>
         ) : (
@@ -204,7 +204,7 @@ export function ExercisePage({ locale, plan, identifier }: ExercisePagePropertie
       </Section>
       {sources.length > 0 && (
         <Section id="sources" title={words.sourcesTitle[locale]} description={words.exerciseSourcesDescription[locale]}>
-          <Card title={undefined}>
+          <Card>
             <SourceList locale={locale} sources={sources} label={words.sourcesTitle[locale]} />
           </Card>
         </Section>

@@ -164,7 +164,7 @@ export function NutritionPage({ locale, plan, drawings }: NutritionPagePropertie
         <GuidanceList locale={locale} guidance={plan.nutritionGuidance} sources={plan.nutritionSources} />
       </Section>
       <Section id="sources" title={words.sourcesTitle[locale]} description={words.sourcesDescription[locale]}>
-        <Card title={undefined}>
+        <Card>
           <SourceList locale={locale} sources={plan.nutritionSources} label={words.sourcesTitle[locale]} />
         </Card>
       </Section>
