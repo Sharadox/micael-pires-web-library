@@ -21,7 +21,7 @@ const words = HEALTH_WORDS.training;
 export function ProgramPosition({ locale, program }: ProgramPositionProperties) {
   const { profile, today } = useHealthData();
   const fallback = <Card title={words.youAreHere[locale]} description={<SkeletonValue width="14em" />} />;
-  let description = words.positionNeedsProfile[locale];
+  let description: string = words.positionNeedsProfile[locale];
   if (profile && today) {
     const week = programWeek(profile.programStartDate, today);
     description =

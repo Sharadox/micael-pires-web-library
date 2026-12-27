@@ -43,6 +43,10 @@ export async function renderWithRecords(node: ReactNode, options: RecordsOptions
       const vault = (await api.unlockOnDevice())!;
       const writeDay = vault.writeDay.bind(vault);
       vault.writeDay = (day) => (failSaving?.() ? Promise.reject(new Error("full")) : writeDay(day));
+      const writePhoto = vault.writePhoto.bind(vault);
+      vault.writePhoto = (photo) => (failSaving?.() ? Promise.reject(new Error("full")) : writePhoto(photo));
+      const deletePhoto = vault.deletePhoto.bind(vault);
+      vault.deletePhoto = (recipe) => (failSaving?.() ? Promise.reject(new Error("full")) : deletePhoto(recipe));
       return vault;
     },
   };
@@ -58,7 +62,6 @@ export async function renderWithRecords(node: ReactNode, options: RecordsOptions
   await waitFor(() => expect(screen.getByTestId("records-status").dataset.status).toBe(expected));
   return { ...view, phrase };
 }
-
 
 /** Marks the records' status on the page, for tests to wait on. */
 function Status() {
