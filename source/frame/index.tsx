@@ -38,4 +38,3 @@ export function Frame({ locale, path = "", home, action = null, children }: Fram
     </PageFrame>
   );
 }
-

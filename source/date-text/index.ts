@@ -15,5 +15,7 @@ export function dateText(
   options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric" },
 ): string {
   const [year, month, day] = date.split("-").map(Number) as [number, number, number];
-  return new Intl.DateTimeFormat(REGION[locale], { ...options, timeZone: "UTC" }).format(Date.UTC(year, month - 1, day));
+  return new Intl.DateTimeFormat(REGION[locale], { ...options, timeZone: "UTC" }).format(
+    Date.UTC(year, month - 1, day),
+  );
 }

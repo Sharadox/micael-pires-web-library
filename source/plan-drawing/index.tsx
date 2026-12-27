@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import Image from "next/image";
 import { newTab } from "@sharadox/web-library/navigation/new-tab";
 import { HEALTH_WORDS } from "@sharadox/micael-pires-web-library/health-words";
@@ -18,7 +19,7 @@ export function PlanPicture({ locale, picture, find, title, className }: PlanPic
     const Drawing = find(picture.source);
     return Drawing ? (
       <figure className={`${styles.picture} ${className ?? ""}`}>
-        <Drawing title={picture.alternative[locale] || title} />
+        {createElement(Drawing, { title: picture.alternative[locale] || title })}
       </figure>
     ) : null;
   }

@@ -76,7 +76,10 @@ test("nothing recorded yet; a strong pain; a ramp rising too fast", async () => 
                   ...block,
                   items: block.items.map((item) => ({
                     ...item,
-                    dose: { base: { sets: 1, amount: 20, rest: 0, runShare: 0.5 }, deload: { sets: 1, amount: 60, rest: 0, runShare: 0.5 } },
+                    dose: {
+                      base: { sets: 1, amount: 20, rest: 0, runShare: 0.5 },
+                      deload: { sets: 1, amount: 60, rest: 0, runShare: 0.5 },
+                    },
                   })),
                 })),
               }

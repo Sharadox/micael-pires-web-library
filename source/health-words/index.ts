@@ -125,16 +125,31 @@ export const FOOD_CATEGORY_WORDS: NameWords<FoodCategory> = {
 
 /** What each aisle of foods brings to the plan, one sentence each. */
 export const FOOD_CATEGORY_DESCRIPTIONS: NameWords<FoodCategory> = {
-  legume: { en: "Beans and lentils: protein, lysine, iron and fiber.", pt: "Feijão e lentilhas: proteína, lisina, ferro e fibra." },
+  legume: {
+    en: "Beans and lentils: protein, lysine, iron and fiber.",
+    pt: "Feijão e lentilhas: proteína, lisina, ferro e fibra.",
+  },
   soy: { en: "Tofu and soy: complete protein and calcium.", pt: "Tofu e soja: proteína completa e cálcio." },
   grain: { en: "Oats, rice and pasta: steady energy and fiber.", pt: "Aveia, arroz e massa: energia estável e fibra." },
-  vegetable: { en: "Vegetables and greens: vitamins, minerals and color.", pt: "Legumes e verduras: vitaminas, minerais e cor." },
-  fruit: { en: "Fruit: vitamin C (which helps take in iron) and quick energy.", pt: "Fruta: vitamina C (que ajuda a absorver o ferro) e energia rápida." },
-  seed: { en: "Seeds: omega-3, zinc, iron and healthy fats.", pt: "Sementes: ómega-3, zinco, ferro e gorduras saudáveis." },
+  vegetable: {
+    en: "Vegetables and greens: vitamins, minerals and color.",
+    pt: "Legumes e verduras: vitaminas, minerais e cor.",
+  },
+  fruit: {
+    en: "Fruit: vitamin C (which helps take in iron) and quick energy.",
+    pt: "Fruta: vitamina C (que ajuda a absorver o ferro) e energia rápida.",
+  },
+  seed: {
+    en: "Seeds: omega-3, zinc, iron and healthy fats.",
+    pt: "Sementes: ómega-3, zinco, ferro e gorduras saudáveis.",
+  },
   nut: { en: "Nuts: selenium, healthy fats and energy.", pt: "Frutos secos: selénio, gorduras saudáveis e energia." },
   cacao: { en: "Pure cacao: magnesium, iron and flavor.", pt: "Cacau puro: magnésio, ferro e sabor." },
   drink: { en: "Drinks that add to the day.", pt: "Bebidas que acrescentam ao dia." },
-  condiment: { en: "Seasonings, including the iodized salt that brings iodine.", pt: "Temperos, incluindo o sal iodado que traz o iodo." },
+  condiment: {
+    en: "Seasonings, including the iodized salt that brings iodine.",
+    pt: "Temperos, incluindo o sal iodado que traz o iodo.",
+  },
 };
 
 /** The names of the days of the week, Monday (1) to Sunday (7). */
@@ -379,7 +394,10 @@ export const HEALTH_WORDS = {
     youAreHere: { en: "You Are Here", pt: "Está Aqui" },
     position: { en: "Week {week} of the program: {phase}.", pt: "Semana {week} do programa: {phase}." },
     notStarted: { en: "The program starts on {date}.", pt: "O programa começa a {date}." },
-    positionNeedsProfile: { en: "Add your program start date in Data.", pt: "Adicione a data de início do programa em Dados." },
+    positionNeedsProfile: {
+      en: "Add your program start date in Data.",
+      pt: "Adicione a data de início do programa em Dados.",
+    },
     libraryTitle: { en: "Exercises", pt: "Exercícios" },
     libraryDescription: {
       en: "Every exercise of the plan by what it trains, each with its drawing, how to do it and how to make it easier or harder.",
@@ -413,8 +431,14 @@ export const HEALTH_WORDS = {
     },
     easier: { en: "Easier", pt: "Mais Fácil" },
     harder: { en: "Harder", pt: "Mais Difícil" },
-    easierDescription: { en: "Where to step back when a set is too hard or something hurts.", pt: "Para onde recuar quando uma série é difícil demais ou algo dói." },
-    harderDescription: { en: "Where to go next once the top of the range feels easy.", pt: "Para onde avançar quando o topo do intervalo parece fácil." },
+    easierDescription: {
+      en: "Where to step back when a set is too hard or something hurts.",
+      pt: "Para onde recuar quando uma série é difícil demais ou algo dói.",
+    },
+    harderDescription: {
+      en: "Where to go next once the top of the range feels easy.",
+      pt: "Para onde avançar quando o topo do intervalo parece fácil.",
+    },
     detailsTitle: { en: "Details", pt: "Detalhes" },
     detailsDescription: {
       en: "What it builds, the muscles and what it needs.",
@@ -442,11 +466,17 @@ export const HEALTH_WORDS = {
     progressionEmpty: { en: "No sets recorded yet.", pt: "Ainda sem séries registadas." },
     best: { en: "Best", pt: "Melhor" },
     stillPoses: { en: "Key Positions", pt: "Posições-Chave" },
-    stillPosesDescription: { en: "The movement's key positions, side by side.", pt: "As posições-chave do movimento, lado a lado." },
+    stillPosesDescription: {
+      en: "The movement's key positions, side by side.",
+      pt: "As posições-chave do movimento, lado a lado.",
+    },
     movementTitle: { en: "The Movement", pt: "O Movimento" },
     movementDescription: { en: "One repetition, played again and again.", pt: "Uma repetição, repetida sem parar." },
     safetyTitle: { en: "Breathing and Safety", pt: "Respiração e Segurança" },
-    safetyDescription: { en: "How to breathe, and how to keep the joints safe.", pt: "Como respirar, e como proteger as articulações." },
+    safetyDescription: {
+      en: "How to breathe, and how to keep the joints safe.",
+      pt: "Como respirar, e como proteger as articulações.",
+    },
     measure: { en: "Counted In", pt: "Conta-Se Em" },
     measureNames: {
       repetitions: { en: "Repetitions", pt: "Repetições" },
@@ -454,7 +484,10 @@ export const HEALTH_WORDS = {
       minutes: { en: "Minutes", pt: "Minutos" },
       meters: { en: "Meters", pt: "Metros" },
     },
-    exerciseSourcesDescription: { en: "The studies this exercise leans on.", pt: "Os estudos em que este exercício se apoia." },
+    exerciseSourcesDescription: {
+      en: "The studies this exercise leans on.",
+      pt: "Os estudos em que este exercício se apoia.",
+    },
     sets: { en: "{sets} × {amount}", pt: "{sets} × {amount}" },
     rest: { en: "{seconds} s rest", pt: "{seconds} s de descanso" },
     reserve: { en: "{reserve} in reserve", pt: "{reserve} em reserva" },
@@ -524,7 +557,10 @@ export const HEALTH_WORDS = {
       pt: "Um pouco mais de tempo, para os dias em que quer algo de que gosta mais.",
     },
     habitsPlanTitle: { en: "Every Day, Too", pt: "Também Todos os Dias" },
-    habitsPlanDescription: { en: "The small habits that complete the plan.", pt: "Os pequenos hábitos que completam o plano." },
+    habitsPlanDescription: {
+      en: "The small habits that complete the plan.",
+      pt: "Os pequenos hábitos que completam o plano.",
+    },
     keepsDays: { en: "Keeps {days} days in the fridge", pt: "Dura {days} dias no frigorífico" },
     foodsTitle: { en: "Foods", pt: "Alimentos" },
     foodsDescription: {
@@ -584,10 +620,19 @@ export const HEALTH_WORDS = {
     per100GramsDescription: { en: "To compare foods with each other.", pt: "Para comparar alimentos entre si." },
     perPortionDescription: { en: "What one usual portion brings.", pt: "O que uma porção habitual traz." },
     aboutFoodTitle: { en: "About This Food", pt: "Sobre Este Alimento" },
-    aboutFoodDescription: { en: "What it is, how it is weighed and how to keep it.", pt: "O que é, como é pesado e como guardá-lo." },
+    aboutFoodDescription: {
+      en: "What it is, how it is weighed and how to keep it.",
+      pt: "O que é, como é pesado e como guardá-lo.",
+    },
     foodWhyDescription: { en: "What it brings to the plan.", pt: "O que traz ao plano." },
-    foodNutritionDescription: { en: "Per 100 g and per usual portion, from the food tables.", pt: "Por 100 g e por porção habitual, das tabelas de alimentos." },
-    notUsed: { en: "Not in any recipe yet: eat it as a snack or a side.", pt: "Ainda em nenhuma receita: coma-o como lanche ou acompanhamento." },
+    foodNutritionDescription: {
+      en: "Per 100 g and per usual portion, from the food tables.",
+      pt: "Por 100 g e por porção habitual, das tabelas de alimentos.",
+    },
+    notUsed: {
+      en: "Not in any recipe yet: eat it as a snack or a side.",
+      pt: "Ainda em nenhuma receita: coma-o como lanche ou acompanhamento.",
+    },
     perPortion: { en: "Per Portion ({words}, {grams} g)", pt: "Por Porção ({words}, {grams} g)" },
     storage: { en: "Storage", pt: "Conservação" },
     usedIn: { en: "Used In", pt: "Usado Em" },
@@ -663,7 +708,10 @@ export const HEALTH_WORDS = {
       pt: "Basta qualquer uma das três; um dia medido de novo guarda os números mais recentes.",
     },
     bodyListTitle: { en: "Measurements", pt: "Medidas" },
-    bodyListDescription: { en: "Every day measured, newest first.", pt: "Todos os dias medidos, do mais recente para o mais antigo." },
+    bodyListDescription: {
+      en: "Every day measured, newest first.",
+      pt: "Todos os dias medidos, do mais recente para o mais antigo.",
+    },
     beats: { en: "bpm", pt: "bpm" },
     progressionsTitle: { en: "Progressions", pt: "Progressões" },
     progressionsDescription: {
@@ -685,14 +733,26 @@ export const HEALTH_WORDS = {
     week: { en: "Week", pt: "Semana" },
     minutes: { en: "Minutes", pt: "Minutos" },
     completionDescription: { en: "Of the sessions planned so far.", pt: "Dos treinos planeados até agora." },
-    streakDescription: { en: "Days in a row, today included once it's done.", pt: "Dias seguidos, hoje incluído quando estiver feito." },
-    habitStreakDescription: { en: "Days in a row with this habit ticked.", pt: "Dias seguidos com este hábito marcado." },
+    streakDescription: {
+      en: "Days in a row, today included once it's done.",
+      pt: "Dias seguidos, hoje incluído quando estiver feito.",
+    },
+    habitStreakDescription: {
+      en: "Days in a row with this habit ticked.",
+      pt: "Dias seguidos com este hábito marcado.",
+    },
     bestSet: { en: "Best Set", pt: "Melhor Série" },
-    kilometersDescription: { en: "Distance run each week, the last 12 weeks.", pt: "Distância corrida em cada semana, nas últimas 12." },
+    kilometersDescription: {
+      en: "Distance run each week, the last 12 weeks.",
+      pt: "Distância corrida em cada semana, nas últimas 12.",
+    },
     measureDescription: {
       weightKilograms: { en: "Morning weight, day by day.", pt: "Peso da manhã, dia a dia." },
       waistCentimeters: { en: "Around the navel, relaxed.", pt: "À volta do umbigo, relaxado." },
-      restingHeartRate: { en: "Beats per minute on waking, still in bed.", pt: "Batimentos por minuto ao acordar, ainda na cama." },
+      restingHeartRate: {
+        en: "Beats per minute on waking, still in bed.",
+        pt: "Batimentos por minuto ao acordar, ainda na cama.",
+      },
     },
     pain: { en: "Pain {pain} of 10", pt: "Dor {pain} em 10" },
     noProfile: { en: "Add your profile in Data to see this.", pt: "Adicione o seu perfil em Dados para ver isto." },

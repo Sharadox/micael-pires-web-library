@@ -1,6 +1,12 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { installBrowserEnvironment } from "@sharadox/test-web-library/browser-environment";
+import { IDBFactory } from "fake-indexeddb";
+import { renderToString } from "react-dom/server";
+import { ToastProvider } from "@sharadox/interface-web-library/toast";
+import { HealthDataProvider } from "@sharadox/micael-pires-web-library/health-data";
+import { createMemoryHealthStore } from "@sharadox/micael-pires-web-library/health-store";
+import { browserVaultApi } from "@sharadox/micael-pires-web-library/health-vault-browser";
 import { TodayPage } from "@sharadox/micael-pires-web-library/today-page";
 import { PLAN, PROFILE } from "@sharadox/micael-pires-web-library/test-fixture/health-plan";
 import { renderWithRecords } from "@sharadox/micael-pires-web-library/test-fixture/health-records";
@@ -18,7 +24,9 @@ test("a push day: the date, week and phase, the session checklist, meals, habits
   expect(screen.queryByRole("region", { name: "Run Entry" })).toBeNull();
   expect(screen.getByRole("heading", { name: "06:30 · Breakfast" })).toBeTruthy();
   expect(screen.getByRole("checkbox", { name: "Water" })).toBeTruthy();
-  expect(within(screen.getByRole("list", { name: "Today's Nutrients" })).getAllByText("Protein").length).toBeGreaterThan(0);
+  expect(
+    within(screen.getByRole("list", { name: "Today's Nutrients" })).getAllByText("Protein").length,
+  ).toBeGreaterThan(0);
   expect(screen.getAllByText("End-to-End Encrypted").length).toBeGreaterThanOrEqual(4);
   const sections = within(screen.getByRole("navigation", { name: "On This Page" })).getAllByRole("link");
   expect(sections.map((link) => link.textContent)).toEqual(["Training", "Meals", "Habits", "Today's Nutrients"]);
@@ -51,4 +59,20 @@ test("locked: nothing about the day, only how to unlock", async () => {
   await renderWithRecords(today(), { state: "locked" });
   expect(screen.getByRole("heading", { name: "Your Data Is Locked" })).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Push A" })).toBeNull();
+});
+
+test("drawn on the server, before the browser's date is known: the date waits as a skeleton, nothing else shows", () => {
+  const html = renderToString(
+    <ToastProvider label="Notifications" dismissLabel="Close">
+      <HealthDataProvider
+        locale="en"
+        api={browserVaultApi({ store: createMemoryHealthStore(), indexedDB: new IDBFactory() })}
+      >
+        {today()}
+      </HealthDataProvider>
+    </ToastProvider>,
+  );
+  expect(html).toContain("<h1");
+  expect(html).not.toContain("2026");
+  expect(html).not.toContain("Push A");
 });

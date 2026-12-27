@@ -32,6 +32,8 @@ test("the logo leads to the given home, and the bar carries the given action", (
     </Frame>,
   );
   const bar = screen.getByRole("banner");
-  expect(within(bar).getAllByRole("link", { name: "Micael Pires" })[0]!.getAttribute("href")).toBe("https://micaelpires.com/pt");
+  expect(within(bar).getAllByRole("link", { name: "Micael Pires" })[0]!.getAttribute("href")).toBe(
+    "https://micaelpires.com/pt",
+  );
   expect(within(bar).getAllByRole("link", { name: "Ação" }).length).toBeGreaterThan(0);
 });

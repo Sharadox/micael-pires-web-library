@@ -30,8 +30,9 @@ export function MealChecklist({ locale, date, mealPlan, recipes }: MealChecklist
     <div className={styles.meals}>
       {mealPlan.slots.map((slot, index) => {
         const meal = planned[index]!;
-        const recipe = recipes.find((item) => item.identifier === meal.recipe);
-        const style = recipe?.style ?? "easy";
+        // Every recipe a meal plan or a record names is in the plan (the plan's own test checks it).
+        const recipe = recipes.find((item) => item.identifier === meal.recipe)!;
+        const style = recipe.style;
         const choices = choicesFor(slot, style, recipes);
         const key = `${date}:meal:${slot.identifier}`;
         const save = async (recipeIdentifier: string, done: boolean) =>
@@ -57,13 +58,11 @@ export function MealChecklist({ locale, date, mealPlan, recipes }: MealChecklist
                 value={meal.recipe}
                 onChange={(value) => void save(value, meal.done)}
               />
-              {recipe && (
-                <p className={styles.minutes}>
-                  {fillWords(HEALTH_WORDS.nutrition.minutesActive[locale], { minutes: recipe.minutes.active })}
-                  {recipe.minutes.waiting > 0 &&
-                    ` ${fillWords(HEALTH_WORDS.nutrition.minutesWaiting[locale], { minutes: recipe.minutes.waiting })}`}
-                </p>
-              )}
+              <p className={styles.minutes}>
+                {fillWords(HEALTH_WORDS.nutrition.minutesActive[locale], { minutes: recipe.minutes.active })}
+                {recipe.minutes.waiting > 0 &&
+                  ` ${fillWords(HEALTH_WORDS.nutrition.minutesWaiting[locale], { minutes: recipe.minutes.waiting })}`}
+              </p>
               <div className={styles.row}>
                 <Checkbox
                   label={words.eaten[locale]}

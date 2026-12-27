@@ -46,5 +46,7 @@ export function RecordsGate({ locale, fallback, children }: RecordsGatePropertie
       />
     );
   }
-  return <Card title={words.unavailableTitle[locale]} description={words.unavailableDescription[locale]} tone="danger" />;
+  return (
+    <Card title={words.unavailableTitle[locale]} description={words.unavailableDescription[locale]} tone="danger" />
+  );
 }

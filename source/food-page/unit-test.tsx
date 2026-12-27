@@ -27,7 +27,9 @@ test("every part of a food and the recipes it goes into", async () => {
 
 test("a food in no recipe; an unknown one throws", async () => {
   const plan = { ...PLAN, recipes: [] };
-  await renderWithRecords(<FoodPage locale="pt" plan={plan} drawings={DRAWINGS} identifier="black-beans" />, { locale: "pt" });
+  await renderWithRecords(<FoodPage locale="pt" plan={plan} drawings={DRAWINGS} identifier="black-beans" />, {
+    locale: "pt",
+  });
   expect(screen.getByText("Ainda em nenhuma receita: coma-o como lanche ou acompanhamento.")).toBeTruthy();
   expect(() => FoodPage({ locale: "en", plan: PLAN, drawings: DRAWINGS, identifier: "nope" })).toThrow(
     'Unknown food "nope".',

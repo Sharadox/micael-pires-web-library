@@ -8,9 +8,26 @@ afterEach(cleanup);
 const COVERAGE: NutrientCoverage[] = [
   { nutrient: "proteinGrams", amount: 60, minimum: 120, share: 0.5, state: "below", source: "s" },
   { nutrient: "sodiumMilligrams", amount: 3000, maximum: 2000, share: 1.5, state: "above", source: "s" },
-  { nutrient: "vitaminB12Micrograms", amount: 0, minimum: 2.4, share: 0, state: "below", source: "s", hardFromFood: true },
+  {
+    nutrient: "vitaminB12Micrograms",
+    amount: 0,
+    minimum: 2.4,
+    share: 0,
+    state: "below",
+    source: "s",
+    hardFromFood: true,
+  },
   { nutrient: "cholineMilligrams", amount: 200, minimum: 550, share: 0.36, state: "below", source: "s" },
-  { nutrient: "vitaminDMicrograms", amount: 1, minimum: 15, maximum: 100, share: 0.07, state: "below", source: "s", hardFromFood: true },
+  {
+    nutrient: "vitaminDMicrograms",
+    amount: 1,
+    minimum: 15,
+    maximum: 100,
+    share: 0.07,
+    state: "below",
+    source: "s",
+    hardFromFood: true,
+  },
   { nutrient: "fiberGrams", amount: 40, minimum: 35, share: 1.14, state: "within", source: "s" },
 ];
 
@@ -30,7 +47,14 @@ test("each nutrient with its amount against its target, and the honest notes", (
 });
 
 test("only the nutrients asked for, in their order, in Portuguese", () => {
-  render(<CoverageList locale="pt" coverage={COVERAGE} nutrients={["fiberGrams", "proteinGrams", "ironMilligrams"]} label="Hoje" />);
+  render(
+    <CoverageList
+      locale="pt"
+      coverage={COVERAGE}
+      nutrients={["fiberGrams", "proteinGrams", "ironMilligrams"]}
+      label="Hoje"
+    />,
+  );
   const items = within(screen.getByRole("list", { name: "Hoje" })).getAllByRole("listitem");
   expect(items.map((item) => item.querySelector("span")!.textContent)).toEqual(["Fibra", "Proteína"]);
   expect(screen.getByText("40 g de 35 g")).toBeTruthy();

@@ -13,6 +13,7 @@ import {
   HEALTH_WORDS,
   WEEKDAY_WORDS,
 } from "@sharadox/micael-pires-web-library/health-words";
+import { PhaseMark } from "@sharadox/micael-pires-web-library/phase-mark";
 import { ProgramPosition } from "@sharadox/micael-pires-web-library/program-position";
 import { SourceList } from "@sharadox/micael-pires-web-library/source-list";
 import { fillWords } from "@sharadox/micael-pires-web-library/word-fill";
@@ -95,6 +96,7 @@ export function TrainingPage({ locale, plan }: TrainingPageProperties) {
                     {fillWords(words.weeks[locale], { from: phase.weeks[0], to: phase.weeks[1] })}
                   </StatusBadge>
                   {phase.deload && <StatusBadge tone="info">{words.deload[locale]}</StatusBadge>}
+                  <PhaseMark locale={locale} program={program} phase={phase.identifier} />
                 </div>
               </Card>
             ))}

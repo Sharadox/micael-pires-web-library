@@ -29,6 +29,7 @@ export function doseText(dose: Dose, measure: Measure, perSide: boolean, locale:
   if (perSide) parts.push(words.perSide[locale]);
   if (dose.rest > 0) parts.push(fillWords(words.rest[locale], { seconds: dose.rest }));
   if (dose.reserve !== undefined) parts.push(fillWords(words.reserve[locale], { reserve: dose.reserve }));
-  if (dose.runShare !== undefined) parts.push(fillWords(words.runShare[locale], { share: Math.round(dose.runShare * 100) }));
+  if (dose.runShare !== undefined)
+    parts.push(fillWords(words.runShare[locale], { share: Math.round(dose.runShare * 100) }));
   return parts.join(" · ");
 }

@@ -20,9 +20,7 @@ const REGION = { en: "en-US", pt: "pt-PT" } as const;
  * <CoverageList locale="en" coverage={dayCoverage(day, context, targets)} label="Today's Nutrients" />
  */
 export function CoverageList({ locale, coverage, nutrients, label }: CoverageListProperties) {
-  const shown = nutrients
-    ? nutrients.flatMap((name) => coverage.filter((item) => item.nutrient === name))
-    : coverage;
+  const shown = nutrients ? nutrients.flatMap((name) => coverage.filter((item) => item.nutrient === name)) : coverage;
   const format = (item: NutrientCoverage, amount: number) => formatNutrient(item.nutrient, amount, REGION[locale]);
   return (
     <ul className={styles.list} aria-label={label}>
@@ -38,7 +36,10 @@ export function CoverageList({ locale, coverage, nutrients, label }: CoverageLis
                 <StatusBadge tone="success">{words.prescription[locale]}</StatusBadge>
               ) : (
                 <span className={styles.value}>
-                  {fillWords(words.ofTarget[locale], { amount: format(item, item.amount), target: format(item, target) })}
+                  {fillWords(words.ofTarget[locale], {
+                    amount: format(item, item.amount),
+                    target: format(item, target),
+                  })}
                 </span>
               )}
             </div>

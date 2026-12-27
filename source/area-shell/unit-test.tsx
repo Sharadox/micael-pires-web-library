@@ -18,7 +18,8 @@ vi.stubGlobal(
 );
 
 const place = (tops: Record<string, number>) => {
-  for (const [id, top] of Object.entries(tops)) document.getElementById(id)!.getBoundingClientRect = () => ({ top }) as DOMRect;
+  for (const [id, top] of Object.entries(tops))
+    document.getElementById(id)!.getBoundingClientRect = () => ({ top }) as DOMRect;
 };
 const scroll = (y: number) =>
   act(() => {
@@ -52,13 +53,11 @@ const training = () => (
 test("the areas across the top, the area's heading and sentence, and its sections", () => {
   render(training());
   const areas = screen.getByRole("navigation", { name: "Areas" });
-  expect(within(areas).getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-    "/en",
-    "/en/training",
-    "/en/nutrition",
-    "/en/progress",
-    "/en/data",
-  ]);
+  expect(
+    within(areas)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href")),
+  ).toEqual(["/en", "/en/training", "/en/nutrition", "/en/progress", "/en/data"]);
   expect(within(areas).getByRole("link", { name: "Training" }).getAttribute("aria-current")).toBe("page");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Training");
   expect(screen.getByRole("heading", { level: 1 }).nextElementSibling!.textContent).toMatch(/^The whole training plan/);
@@ -116,7 +115,12 @@ test("opens at the section in the address; a missing section is only marked", ()
 
 test("a thing's page: its own heading and sections, or none", () => {
   const view = render(
-    <AreaShell locale="pt" area="nutrition" heading={{ title: "Papas", description: "De aveia.", before: <a href="/pt/nutrition">Nutrição</a> }} sections={[]}>
+    <AreaShell
+      locale="pt"
+      area="nutrition"
+      heading={{ title: "Papas", description: "De aveia.", before: <a href="/pt/nutrition">Nutrição</a> }}
+      sections={[]}
+    >
       <p>Receita</p>
     </AreaShell>,
   );
@@ -124,7 +128,14 @@ test("a thing's page: its own heading and sections, or none", () => {
   expect(screen.getByText("De aveia.")).toBeTruthy();
   expect(screen.queryByRole("navigation", { name: "Nesta Página" })).toBeNull();
   view.rerender(
-    <AreaShell locale="pt" area="nutrition" sections={[{ id: "a", title: "A" }, { id: "b", title: "B" }]}>
+    <AreaShell
+      locale="pt"
+      area="nutrition"
+      sections={[
+        { id: "a", title: "A" },
+        { id: "b", title: "B" },
+      ]}
+    >
       <section id="a" />
       <section id="b" />
     </AreaShell>,

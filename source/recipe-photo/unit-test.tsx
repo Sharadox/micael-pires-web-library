@@ -11,7 +11,9 @@ afterEach(cleanup);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xfb, 0xff]);
 const choose = (bytes: Uint8Array, name = "a.png") =>
   act(async () => {
-    fireEvent.change(screen.getByLabelText("Add Your Own Photo"), { target: { files: [new File([bytes as Uint8Array<ArrayBuffer>], name)] } });
+    fireEvent.change(screen.getByLabelText("Add Your Own Photo"), {
+      target: { files: [new File([bytes as Uint8Array<ArrayBuffer>], name)] },
+    });
   });
 
 test("add a photo: it shows at once, is kept encrypted, and can be replaced or deleted", async () => {

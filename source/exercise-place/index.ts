@@ -16,7 +16,10 @@ export type ExercisePlace<Locale extends string> = {
  * @example
  * exercisePlaces(program, "push-up")[0].doses; // [{ phase: foundation, dose: { sets: 3, … } }, …]
  */
-export function exercisePlaces<Locale extends string>(program: Program<Locale>, exercise: string): ExercisePlace<Locale>[] {
+export function exercisePlaces<Locale extends string>(
+  program: Program<Locale>,
+  exercise: string,
+): ExercisePlace<Locale>[] {
   return program.week.flatMap((day) =>
     day.sessions.flatMap((session) =>
       session.blocks.flatMap((block) =>

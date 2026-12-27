@@ -14,12 +14,14 @@ test("each text as a card, its first paragraph under the title, the rest and its
         { en: "One.", pt: "Um." },
         { en: "Two.", pt: "Dois." },
       ],
-      sources: ["source-a", "missing"],
+      sources: ["source-a", "missing", "source-b"],
     },
     ...PLAN.nutritionGuidance,
     { identifier: "empty", title: { en: "Empty", pt: "Vazio" }, paragraphs: [] },
   ];
-  render(<GuidanceList locale="en" guidance={guidance} sources={PLAN.trainingSources} />);
+  render(
+    <GuidanceList locale="en" guidance={guidance} sources={[...PLAN.trainingSources, ...PLAN.nutritionSources]} />,
+  );
   expect(screen.getByRole("heading", { name: "Long" })).toBeTruthy();
   expect(screen.getByText("One.")).toBeTruthy();
   expect(screen.getByText("Two.")).toBeTruthy();

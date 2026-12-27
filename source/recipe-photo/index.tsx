@@ -81,8 +81,7 @@ export function RecipePhoto({ locale, recipe, title, maximumBytes = FIVE_MEGABYT
       ) : (
         <div className={styles.photo}>
           {photo ? (
-            // A data address from memory: next/image can't optimize it.
-            // eslint-disable-next-line @next/next/no-img-element
+            // A plain img: the picture is a data address from memory, which next/image can't optimize.
             <img
               src={`data:${photo.type};base64,${photo.data.replaceAll("-", "+").replaceAll("_", "/")}${"=".repeat((4 - (photo.data.length % 4)) % 4)}`}
               alt={fillWords(words.photoAlternative[locale], { recipe: title })}

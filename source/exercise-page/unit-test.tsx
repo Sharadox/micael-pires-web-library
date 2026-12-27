@@ -12,7 +12,9 @@ afterEach(cleanup);
 test("every field of an exercise, its place in the week and its variations linking each other", async () => {
   await renderWithRecords(<ExercisePage locale="en" plan={PLAN} identifier="push-up" />, { profile: PROFILE });
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Push Up");
-  expect(screen.getAllByRole("link", { name: "Training" }).map((link) => link.getAttribute("href"))).toContain("/en/training#exercises");
+  expect(screen.getAllByRole("link", { name: "Training" }).map((link) => link.getAttribute("href"))).toContain(
+    "/en/training#exercises",
+  );
   expect(screen.getByRole("img", { name: "Push Up" })).toBeTruthy();
   expect(screen.getByRole("img", { name: "Push Up: Key Positions" })).toBeTruthy();
   expect(screen.getByText("Second step.")).toBeTruthy();

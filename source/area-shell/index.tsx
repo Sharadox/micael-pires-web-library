@@ -50,7 +50,9 @@ export function AreaShell({ locale, area, heading, sections: given, children }: 
       if (holding.current) return;
       const elements = list.map((id) => document.getElementById(id)).filter((element) => element !== null);
       const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      const passed = elements.filter((element) => element.getBoundingClientRect().top <= window.innerHeight * READING_LINE);
+      const passed = elements.filter(
+        (element) => element.getBoundingClientRect().top <= window.innerHeight * READING_LINE,
+      );
       const reading = bottom && window.scrollY > 0 ? elements.at(-1) : (passed.at(-1) ?? elements[0]);
       if (reading) setCurrent(reading.id);
     };

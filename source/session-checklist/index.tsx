@@ -94,7 +94,10 @@ export function SessionChecklist({ locale, date, session, phase, exercises }: Se
                               <NumberField
                                 className={styles.amount}
                                 label={fillWords(words.amountLabel[locale], { number })}
-                                words={{ decrease: words.numberWords.decrease[locale], increase: words.numberWords.increase[locale] }}
+                                words={{
+                                  decrease: words.numberWords.decrease[locale],
+                                  increase: words.numberWords.increase[locale],
+                                }}
                                 locale={locale}
                                 stepper={false}
                                 min={0}
@@ -134,7 +137,9 @@ export function SessionChecklist({ locale, date, session, phase, exercises }: Se
               label={words.sessionDone[locale]}
               checked={done}
               onChange={(event) =>
-                void changeDay(date, key("done"), (day) => setSessionDone(day, session.identifier, event.target.checked))
+                void changeDay(date, key("done"), (day) =>
+                  setSessionDone(day, session.identifier, event.target.checked),
+                )
               }
             />
             {pending.has(key("done")) && <PendingMark label={HEALTH_WORDS.save.saving[locale]} />}

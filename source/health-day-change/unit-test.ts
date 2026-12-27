@@ -28,7 +28,9 @@ test("a set is ticked in its place, the sets before it filled in as not done", (
 test("an amount is typed, kept with its set, and cleared with null", () => {
   const typed = setSetAmount(setSetDone(day, "push-a", "push-up", 0, true), "push-a", "push-up", 0, 11);
   expect(typed.training.sessions["push-a"]!.sets["push-up"]).toEqual([{ done: true, amount: 11 }]);
-  expect(setSetAmount(typed, "push-a", "push-up", 0, null).training.sessions["push-a"]!.sets["push-up"]).toEqual([{ done: true }]);
+  expect(setSetAmount(typed, "push-a", "push-up", 0, null).training.sessions["push-a"]!.sets["push-up"]).toEqual([
+    { done: true },
+  ]);
 });
 
 test("a session is marked done, rated for pain and effort, and the ratings cleared", () => {

@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import { IDBFactory } from "fake-indexeddb";
 import { renderToString } from "react-dom/server";
@@ -13,11 +14,15 @@ import { PROFILE } from "@sharadox/micael-pires-web-library/test-fixture/health-
 
 let data: HealthDataValue;
 function Probe() {
-  data = useHealthData();
-  const day = data.days.get("2026-12-28");
+  const value = useHealthData();
+  // Kept for the test to call, once React has committed this render.
+  useLayoutEffect(() => {
+    data = value;
+  });
+  const day = value.days.get("2026-12-28");
   return (
     <p data-testid="probe">
-      {data.status} {data.today} {String(day?.nutrition.habits.water ?? "-")} {[...data.pending].join(",")}
+      {value.status} {value.today} {String(day?.nutrition.habits.water ?? "-")} {[...value.pending].join(",")}
     </p>
   );
 }
@@ -138,7 +143,13 @@ test("profile, device, phrase, photos, export and import", async () => {
   await act(async () => expect(await data.setDeviceUnlocked(false)).toBe(true));
   expect(data.deviceUnlocked).toBe(false);
   await act(async () => expect(await data.setDeviceUnlocked(true)).toBe(true));
-  const photo = { version: 1, recipe: "porridge", type: "image/png", data: "AAAA", createdAt: "2026-12-28T05:00:00.000Z" } as const;
+  const photo = {
+    version: 1,
+    recipe: "porridge",
+    type: "image/png",
+    data: "AAAA",
+    createdAt: "2026-12-28T05:00:00.000Z",
+  } as const;
   await act(async () => expect(await data.writePhoto(photo)).toBe(true));
   expect(await data.readPhoto("porridge")).toEqual(photo);
   await act(async () => expect(await data.deletePhoto("porridge")).toBe(true));

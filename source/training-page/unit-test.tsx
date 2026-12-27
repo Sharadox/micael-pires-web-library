@@ -18,6 +18,7 @@ test("the week, the phases with the owner's place, the library by category, guid
   expect(screen.getByText("Week 1 of the program: Base.")).toBeTruthy();
   expect(screen.getByText("Weeks 4–4")).toBeTruthy();
   expect(screen.getByText("Lighter Week")).toBeTruthy();
+  expect(screen.getAllByText("You Are Here")).toHaveLength(2);
   expect(screen.getByRole("heading", { name: "Push" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Warm-Up" })).toBeTruthy();
   expect(screen.queryByRole("heading", { name: "Agility" })).toBeNull();

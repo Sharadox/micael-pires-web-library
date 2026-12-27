@@ -34,8 +34,25 @@ test("a phase's dose: fewer sets in the deload, and exercises without sets left 
     ...push,
     blocks: [
       ...push.blocks,
-      { identifier: "extra", title: { en: "Extra", pt: "Extra" }, description: { en: "x", pt: "x" }, format: "straight" as const, items: [{ exercise: "wall-push-up", dose: { base: { sets: 0, amount: 0, rest: 0 }, deload: { sets: 0, amount: 0, rest: 0 } } }] },
-      { identifier: "unknown", title: { en: "Unknown", pt: "Desconhecido" }, description: { en: "y", pt: "y" }, format: "straight" as const, items: [{ exercise: "not-in-plan", dose: { sets: 1, amount: 5, rest: 0 } }] },
+      {
+        identifier: "extra",
+        title: { en: "Extra", pt: "Extra" },
+        description: { en: "x", pt: "x" },
+        format: "straight" as const,
+        items: [
+          {
+            exercise: "wall-push-up",
+            dose: { base: { sets: 0, amount: 0, rest: 0 }, deload: { sets: 0, amount: 0, rest: 0 } },
+          },
+        ],
+      },
+      {
+        identifier: "unknown",
+        title: { en: "Unknown", pt: "Desconhecido" },
+        description: { en: "y", pt: "y" },
+        format: "straight" as const,
+        items: [{ exercise: "not-in-plan", dose: { sets: 1, amount: 5, rest: 0 } }],
+      },
     ],
   };
   await renderWithRecords(checklist(deload, withUnused));
@@ -73,15 +90,24 @@ test("amounts, Session Done and effort are kept", async () => {
   fireEvent.change(screen.getByLabelText("Set 2 Amount"), { target: { value: "11" } });
   await waitFor(() => expect((screen.getByLabelText("Set 2 Amount") as HTMLInputElement).value).toBe("11"));
   fireEvent.click(screen.getByRole("checkbox", { name: "Session Done" }));
-  await waitFor(() => expect((screen.getByRole("checkbox", { name: "Session Done" }) as HTMLInputElement).checked).toBe(true));
+  await waitFor(() =>
+    expect((screen.getByRole("checkbox", { name: "Session Done" }) as HTMLInputElement).checked).toBe(true),
+  );
   fireEvent.change(screen.getByLabelText("Effort (1–10)"), { target: { value: "7" } });
   await waitFor(() => expect((screen.getByLabelText("Effort (1–10)") as HTMLInputElement).value).toBe("7"));
 });
 
 test("the stop guidance shows from pain 4, not below", async () => {
-  const day = setSessionRating(setSetDone(emptyHealthDay("2026-12-28"), "push-a", "push-up", 0, true), "push-a", "pain", 3);
+  const day = setSessionRating(
+    setSetDone(emptyHealthDay("2026-12-28"), "push-a", "push-up", 0, true),
+    "push-a",
+    "pain",
+    3,
+  );
   await renderWithRecords(checklist(), { days: [day] });
   expect(screen.queryByRole("alert")).toBeNull();
   fireEvent.change(screen.getByLabelText("Pain (0–10)"), { target: { value: "4" } });
-  await waitFor(() => expect(screen.getByRole("alert").textContent).toMatch(/^Stop and Look After It.*physiotherapist/));
+  await waitFor(() =>
+    expect(screen.getByRole("alert").textContent).toMatch(/^Stop and Look After It.*physiotherapist/),
+  );
 });

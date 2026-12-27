@@ -99,12 +99,7 @@ export function ProfilePanel({ locale }: ProfilePanelProperties) {
             }}
             refusalField={() => refusedField}
             fields={(_saved, errorOn) => (
-              <ProfileFields
-                locale={locale}
-                today={today}
-                values={profile}
-                errorOn={(field) => errorOn(field)}
-              />
+              <ProfileFields locale={locale} today={today} values={profile} errorOn={(field) => errorOn(field)} />
             )}
             onSave={async (form) => {
               const read = readProfileForm(form, locale);

@@ -139,3 +139,90 @@ says so plainly.
 Every food and recipe has an original drawing: monochrome, round caps and joins, no text, no gradients, `currentColor`
 for the near side and `FOOD_DRAWING_SOFT` for the far side, so they follow the page's color style. Set
 `--middleground` (and `--middleground-opacity: 1`) to give the far side its own color.
+
+## Application interface
+
+The pages and pieces of application.micaelpires.com, the owner's private training and nutrition application. The
+plan (exercises, program, recipes, foods, guidance, sources) is the same for everyone and renders on the server; the
+owner's records are **end-to-end encrypted on the device** and stream in on the client once opened.
+
+### Privacy
+
+- One account key and its keypairs (`@sharadox/end-to-end-encryption-web-library`), wrapped by a 24-word recovery
+  phrase; one folder key; every record an encrypted item: each day (`{ version: 1, date, training, nutrition, body? }`),
+  the profile, and each recipe photo. Only ciphertext reaches storage (IndexedDB, database `micael-pires-health`).
+- "Keep This Device Unlocked" keeps a device key in the browser, so the phrase isn't asked again there.
+- Set-up can't be skipped: the warning that nobody (Sharadox included) can recover lost words, the words as a text
+  file, "I Understand That Sharadox Can't Recover My Data", and three words typed back.
+- Export (`micael-pires-health/v1`, still encrypted) and Import (the file and its phrase; a changed file is refused).
+  The Data area shows the last export and reminds weekly, and warns that clearing the browser's data without an export
+  loses the records.
+- No key or plaintext is ever written anywhere but memory and the encrypted store; nothing about the owner is sent
+  over the network; no analytics.
+
+### A site using it
+
+The layout wraps the pages in `InterfaceFrame` (the interface's style and notifications) and `HealthDataProvider`
+(the records); each page is `Frame` (the bar, the footer, the language switch) around an area page:
+
+```tsx
+// src/app/[locale]/layout.tsx (inside <body>)
+<InterfaceFrame locale={locale}>
+  <HealthDataProvider locale={locale}>{children}</HealthDataProvider>
+</InterfaceFrame>
+
+// src/app/[locale]/training/page.tsx
+<Frame locale={locale} path="/training">
+  <TrainingPage locale={locale} plan={HEALTH_PLAN} />
+</Frame>
+```
+
+### Areas (`@sharadox/micael-pires-web-library/…`)
+
+| Import           | Export          | Address                               | What it shows                                                                                                                                                  |
+| ---------------- | --------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `today-page`     | `TodayPage`     | `/<locale>`                           | The date, week and phase; the day's sessions set by set (pain and effort, stop guidance at pain 4), the run entry, meals (Easy or Special), habits, nutrients. |
+| `training-page`  | `TrainingPage`  | `/<locale>/training`                  | The week, the phases (and where the owner is), the exercise library by category, guidance, sources.                                                            |
+| `exercise-page`  | `ExercisePage`  | `/<locale>/training/<exercise>`       | The moving drawing and key positions, steps, mistakes, breathing and knees, easier and harder versions, details, the week's doses per phase, progression.      |
+| `nutrition-page` | `NutritionPage` | `/<locale>/nutrition`                 | The daily targets (honest about what food alone rarely reaches), the meal plan, recipes, foods, a seven-day shopping list, guidance, sources.                  |
+| `recipe-page`    | `RecipePage`    | `/<locale>/nutrition/recipe/<recipe>` | Ingredients, steps, why, tips, one serving's nutrition, and the owner's own photo (encrypted).                                                                 |
+| `food-page`      | `FoodPage`      | `/<locale>/nutrition/food/<food>`     | The food, how it is weighed and kept, why, nutrition per 100 g and per portion, the recipes it goes into.                                                      |
+| `progress-page`  | `ProgressPage`  | `/<locale>/progress`                  | Streaks, sessions per week, running and pace, the 10% ramp, nutrients over 7 and 30 days, body (with Add), progressions, pain flags.                           |
+| `data-page`      | `DataPage`      | `/<locale>/data`                      | The profile (Edit, Save, Cancel), encryption (export, import, new phrase, device, lock), What We Store, About This Plan, every source.                         |
+
+Every area page takes `locale` (`"en" | "pt"`) and `plan` (`HEALTH_PLAN` from `health-plan-content`); the nutrition,
+recipe and food pages also take `drawings` (`HEALTH_DRAWINGS`), and the exercise, recipe and food pages `identifier`
+(they throw on an unknown one: the route sends it to its not-found page first).
+
+### Records
+
+| Import                 | Export                                                                                                                      | What it is                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `health-data`          | `HealthDataProvider`, `useHealthData`                                                                                       | The records for the pages: status, days, profile, changes shown at once (and undone with a notification if not kept), export, import, photos. |
+| `health-vault`         | `setUpVault`, `unlockVault`, `unlockVaultOnDevice`, `importVault`, `readVaultSummary`, `checkHealthExport`                  | The encryption: keys, items, device unlock, export and import.                                                                                |
+| `health-vault-browser` | `browserVaultApi`                                                                                                           | The vault over IndexedDB and WebCrypto, as the provider uses it.                                                                              |
+| `health-store`         | `createIndexedDatabaseHealthStore`, `createMemoryHealthStore`                                                               | Where the ciphertext is kept (`HealthStore`).                                                                                                 |
+| `vault-error`          | `VaultLockedError`, `VaultReadError`, `VaultImportError`                                                                    | What the vault throws.                                                                                                                        |
+| `health-day`           | `emptyHealthDay`                                                                                                            | A day with nothing recorded (`HealthDay`, `HealthProfile`, `HealthPhoto`, `BodyRecord` in its `type`).                                        |
+| `health-day-change`    | `setSetDone`, `setSetAmount`, `setSessionDone`, `setSessionRating`, `addRun`, `removeRun`, `setMeal`, `setHabit`, `setBody` | Pure changes to a day.                                                                                                                        |
+| `vault-dialog`         | `SetUpDialog`, `UnlockDialog`                                                                                               | Setting up (or replacing, `replacing`) the recovery phrase, and unlocking.                                                                    |
+| `records-gate`         | `RecordsGate`                                                                                                               | Shows its children once the records are open, else a loader, the locked card, the set-up card or why it can't.                                |
+
+### Pieces
+
+`area-shell` (`AreaShell`: the area menu, the page's heading and sentence, the sticky side menu that glides to its
+sections), `frame` (`Frame`), `interface-frame` (`InterfaceFrame`), `logo` (`Logo`, the owner's plain logo),
+`session-checklist`, `run-entry`, `meal-checklist`, `habit-checklist`, `coverage-list`, `nutrition-targets`
+(`NutritionTargets`, `rangeText`), `shopping-card`, `exercise-card`, `exercise-progression`, `program-position`,
+`recipe-card`, `food-card`, `recipe-photo`, `plan-drawing` (`PlanPicture`), `nutrient-table`, `guidance-list`,
+`source-list`, `bar-chart`, `line-chart` (charts in the text's color with their numbers written and in a table),
+`body-entry`, `profile-form` (`ProfileFields`, `readProfileForm`), `profile-panel`, `encryption-panel`, `import-card`.
+
+Helpers: `health-plan-content` (`HEALTH_PLAN`, `HEALTH_DRAWINGS`), `health-plan` (its types), `health-area`
+(`HEALTH_AREAS`, `healthArea`), `health-words` (`HEALTH_WORDS` and the name words, English and European Portuguese),
+`word-fill` (`fillWords`), `local-date` (`localDate`), `date-text` (`dateText`), `dose-text` (`amountText`,
+`doseText`), `pace-text` (`durationText`, `paceText`), `exercise-place` (`exercisePlaces`), `image-type`
+(`imageType`, from the bytes), `file-download` (`downloadFile`), `micael-pires-site` (`MICAEL_PIRES_SITE`).
+
+Every titled card and section has a description under its title (`heading-description/unit-test.ts` runs the
+interface's `checkHeadingDescriptions`). Drawings are monochrome `currentColor`.
