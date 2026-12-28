@@ -46,3 +46,46 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(3rem, 1fr) max-content;
+  gap: 8px 12px;
+  align-items: center;
+  width: 100%;
+}
+.row {
+  display: contents;
+}
+.row-label {
+  min-width: 0;
+  font-size: 0.875rem;
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 20px;
+}
+.row-bar,
+.row-reference {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 3px;
+}
+.row-bar {
+  background: currentColor;
+}
+.row-reference {
+  border: 1px dashed currentColor;
+  opacity: 0.6;
+}
+.row-value {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-align: end;
+}

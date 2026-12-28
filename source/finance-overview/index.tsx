@@ -34,6 +34,7 @@ export function FinanceOverview({ locale, summary, values, prices, sample }: Fin
     slices ? (
       <BarChart
         label={title}
+        orientation="horizontal"
         columns={[column, words.value[locale]]}
         empty={words.empty[locale]}
         bars={slices.map((slice) => ({

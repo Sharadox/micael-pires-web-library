@@ -216,7 +216,9 @@ sections), `frame` (`Frame`), `interface-frame` (`InterfaceFrame`), `logo` (`Log
 `session-checklist`, `run-entry`, `meal-checklist`, `habit-checklist`, `coverage-list`, `nutrition-targets`
 (`NutritionTargets`, `rangeText`), `shopping-card`, `exercise-card`, `exercise-progression`, `program-position`,
 `recipe-card`, `food-card`, `recipe-photo`, `plan-drawing` (`PlanPicture`), `nutrient-table`, `guidance-list`,
-`source-list`, `bar-chart`, `line-chart` (charts in the text's color with their numbers written and in a table),
+`source-list`, `bar-chart`, `line-chart` (charts in the text's color with their numbers written and in a table;
+`BarChart` sizes each slot to its longest label, and `orientation="horizontal"` puts each bar on its own row, label,
+bar, value, for named categories like Finance's By Kind and By Place),
 `body-entry`, `profile-form` (`ProfileFields`, `readProfileForm`), `profile-panel`, `encryption-panel`, `import-card`.
 
 Helpers: `health-plan-content` (`HEALTH_PLAN`, `HEALTH_DRAWINGS`), `health-plan` (its types), `health-area`

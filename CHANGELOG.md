@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/micael-pires-web-library`, newest first.
 
+## 0.2.1
+
+Bar chart labels never run together: each slot is as wide as its longest label (weekly charts unchanged), and the new orientation="horizontal" (label, bar, value on one row) draws Finance's By Kind and By Place.
+
 ## 0.2.0
 
 Finance area: one page with Overview (invested, value now, all-time and realized result, by kind and by place), Holdings, History (filters, paging), Taxes (Portugal, category G, Annex G and G1, Not Declared Yet) and Open Questions; end-to-end encrypted figures from the Finance folder (folderFinanceSource) or made-up Sample Data; browser prices from CoinGecko padded with fifty large coins; checkFinanceSummary and findSensitiveString refuse anything that looks like an address; the micael-pires-finance-import command writes the Finance folder's item as an artificial-intelligence Access. The application has six areas.

@@ -25,6 +25,11 @@ test("the four figures, the split by kind and by place, and where the prices com
   expect(within(card("All-Time Result")).getByText("+€7,161.77")).toBeTruthy();
   expect(within(card("Realized")).getByText("+€412.35")).toBeTruthy();
   const kinds = screen.getByRole("table", { name: "By Kind" });
+  // Categories read best side by side with their bars: a horizontal chart, so long names never run together.
+  expect(
+    within(card("By Kind")).getAllByText("Stablecoins")[0]!.closest("[data-orientation='horizontal']"),
+  ).toBeTruthy();
+  expect(card("By Place").querySelector("[data-orientation='horizontal']")).toBeTruthy();
   expect(within(kinds).getByRole("rowheader", { name: "Crypto" })).toBeTruthy();
   expect(kinds.textContent).toContain("€10,756.00");
   const places = screen.getByRole("table", { name: "By Place" });
