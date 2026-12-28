@@ -57,7 +57,7 @@ test("the areas across the top, the area's heading and sentence, and its section
     within(areas)
       .getAllByRole("link")
       .map((link) => link.getAttribute("href")),
-  ).toEqual(["/en", "/en/training", "/en/nutrition", "/en/progress", "/en/data"]);
+  ).toEqual(["/en", "/en/training", "/en/nutrition", "/en/progress", "/en/finance", "/en/data"]);
   expect(within(areas).getByRole("link", { name: "Training" }).getAttribute("aria-current")).toBe("page");
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Training");
   expect(screen.getByRole("heading", { level: 1 }).nextElementSibling!.textContent).toMatch(/^The whole training plan/);

@@ -5,11 +5,15 @@ The guide for any agent (or person) working in this repository. It is vendor-neu
 ## What it is for
 
 Micael Pires's sites and applications: the shared frame and logo, and application.micaelpires.com, the owner's private
-training and nutrition application: its content (74 zero-equipment exercises, a push/pull/legs-twice week with
+training, nutrition and finance application: its content (74 zero-equipment exercises, a push/pull/legs-twice week with
 running, mobility and agility in phases; 41 foods and 22 vegan Easy and Special recipes in a six-meal day), and its
-interface: five areas (Today, Training, Nutrition, Progress, Data) whose checklists and statistics come from the
+interface: six areas (Today, Training, Nutrition, Progress, Finance, Data) whose checklists and statistics come from the
 owner's records, end-to-end encrypted on the device with a 24-word recovery phrase (never readable by Sharadox, never
-sent anywhere). The plan renders on the server; the records stream in on the client. The owner's personal numbers are
+sent anywhere). Finance shows the owner's investments (holdings, history, Portuguese taxes, open questions) from one
+end-to-end encrypted item of the account's Finance folder, written by the `micael-pires-finance-import` command (which
+refuses, by JSON path only, anything that looks like a wallet address, an extended key or an account number: never put
+a real one in a test or a fixture), with crypto prices fetched by the browser from CoinGecko's free endpoint, padded
+with fifty large coins; development shows made-up figures labeled Sample Data. The plan renders on the server; the records stream in on the client. The owner's personal numbers are
 never written in this repository (it is public): they live only in the encrypted profile.
 
 ## Layout

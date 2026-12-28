@@ -1,0 +1,9 @@
+.cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: inherit;
+}
+.soft {
+  color: var(--interface-text-soft, currentColor);
+  font-size: 0.85em;
+}

@@ -20,7 +20,7 @@ const topOf = (element: HTMLElement) =>
   element.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(element).scrollMarginTop) || 0);
 
 /**
- * The application's areas across the top (Today, Training, Nutrition, Progress, Data) and the open area as one page:
+ * The application's areas across the top (Today, Training, Nutrition, Progress, Finance, Data) and the open area as one page:
  * its heading, the sentence saying what it is for, and its sections, with a side menu (sticky beside them; across,
  * on phones) that glides to each, even in the middle of another glide, and marks the one being read as the page
  * scrolls. The same as account-web-library's AccountShell, for an application's own areas.
