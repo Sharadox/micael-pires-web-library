@@ -142,7 +142,7 @@ for the near side and `FOOD_DRAWING_SOFT` for the far side, so they follow the p
 
 ## Application interface
 
-The pages and pieces of application.micaelpires.com, the owner's private training and nutrition application. The
+The pages and pieces of application.micaelpires.com, the owner's private training, nutrition and finance application (Finance has its own section below). The
 plan (exercises, program, recipes, foods, guidance, sources) is the same for everyone and renders on the server; the
 owner's records are **end-to-end encrypted on the device** and stream in on the client once opened.
 
@@ -188,6 +188,7 @@ The layout wraps the pages in `InterfaceFrame` (the interface's style and notifi
 | `recipe-page`    | `RecipePage`    | `/<locale>/nutrition/recipe/<recipe>` | Ingredients, steps, why, tips, one serving's nutrition, and the owner's own photo (encrypted).                                                                 |
 | `food-page`      | `FoodPage`      | `/<locale>/nutrition/food/<food>`     | The food, how it is weighed and kept, why, nutrition per 100 g and per portion, the recipes it goes into.                                                      |
 | `progress-page`  | `ProgressPage`  | `/<locale>/progress`                  | Streaks, sessions per week, running and pace, the 10% ramp, nutrients over 7 and 30 days, body (with Add), progressions, pain flags.                           |
+| `finance-page`   | `FinancePage`   | `/<locale>/finance`                   | The owner's investments: overview, holdings, history, taxes, open questions (see Finance below).                                                               |
 | `data-page`      | `DataPage`      | `/<locale>/data`                      | The profile (Edit, Save, Cancel), encryption (export, import, new phrase, device, lock), What We Store, About This Plan, every source.                         |
 
 Every area page takes `locale` (`"en" | "pt"`) and `plan` (`HEALTH_PLAN` from `health-plan-content`); the nutrition,
@@ -226,3 +227,99 @@ Helpers: `health-plan-content` (`HEALTH_PLAN`, `HEALTH_DRAWINGS`), `health-plan`
 
 Every titled card and section has a description under its title (`heading-description/unit-test.ts` runs the
 interface's `checkHeadingDescriptions`). Drawings are monochrome `currentColor`.
+
+## Finance
+
+The Finance area of application.micaelpires.com: the owner's investments dashboard, beside Health (the sixth area,
+`/<locale>/finance`, between Progress and Data). Only the owner may open it. The figures are one FinanceSummary JSON
+(`finance-summary/type`: decimals as strings, euros, no addresses), **end-to-end encrypted** as the one item of the
+owner's "Finance" folder (`@sharadox/end-to-end-encryption-web-library`): the import writes it as an
+artificial-intelligence Access, the folder's key wrapped to the owner's account too, and the browser decrypts it with
+the unlocked account's keys. The server stores ciphertext only.
+
+### The page
+
+```tsx
+"use client";
+// src/app/[locale]/finance/finance-view.tsx in the site
+import { FinancePage } from "@sharadox/micael-pires-web-library/finance-page";
+import { folderFinanceSource } from "@sharadox/micael-pires-web-library/finance-folder-source";
+import { sampleFinanceSource } from "@sharadox/micael-pires-web-library/finance-sample-source";
+
+const source = development ? sampleFinanceSource : folderFinanceSource({ address: window.location.origin, identity });
+<Frame locale={locale} path="/finance">
+  <FinancePage locale={locale} source={source} unlock={<UnlockButton />} />
+</Frame>;
+```
+
+`FinancePage` props: `locale` (`"en" | "pt"`), `source` (a `FinanceSource`), `unlock` (the site's unlock action,
+shown when the source is locked), `prices` (a `FinancePriceSource`, `browserFinancePrices` by default). Keep `source`
+the same object between renders (`useMemo`): a new one reads again.
+
+Its sections, each with the sentence under its title: **Overview** (invested net, value now, all-time result = value
+now + withdrawn − deposited, the realized part; the value by kind and by place as charts with their numbers in a
+table; where the prices come from), **Holdings** (a sortable table: asset, place and its kind, network, quantity,
+cost, value, result, share), **History** (a table of every transaction, twenty to a page, filtered by year, kind,
+place and asset, sorted across every page), **Taxes** (Portugal year by year, category G: crypto held under 365 days
+taxable at 28% or by aggregation, Annex G; 365 days or more exempt but declared, Annex G1; shares and dividends; an
+estimate at 28%; anything not declared yet with a calm "Not Declared Yet" badge and a plain note to talk to an
+accountant; not tax advice), **Open Questions** (one card each). Every card shows at once and its values stream in;
+the owner's figures carry the End-to-End Encrypted badge, the sample's a Sample Data badge; locked ("Your Data Is
+Locked" with the unlock action), empty ("Nothing Imported Yet", with what the import does) and unreadable each say so.
+
+### Prices
+
+`finance-price`: `createFinancePriceSource({ fetch?, now? })` and the browser's one `browserFinancePrices`, over
+CoinGecko's free public simple-price endpoint (no key, no cookies, no referrer). Every request asks for
+`PRICE_PADDING_IDS` (about fifty of the largest coins) together with the holdings' ids, sorted, so it never singles out
+what the owner holds; at most one request a minute (`PRICE_WAIT_MILLISECONDS`); prices in memory only. A failed request
+gives `status: "unavailable"` with the last known prices and their time (`at`), shown as "Prices Unavailable". Stocks
+and ETFs show their last known price and its day from the summary. `finance-price-watch`'s `useFinancePrices(source,
+ids)` reads at once and every minute.
+
+### Sources
+
+| Import                  | Export                                                       | What it is                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `finance-source/type`   | `FinanceSource`, `FinanceLoad`                               | `load(): Promise<{ state: "locked" } \| { state: "empty" } \| { state: "ready"; summary }>` (it throws when the figures can't be read), and `sample?: boolean`.                |
+| `finance-sample-source` | `sampleFinanceSource`                                        | Made-up figures (`finance-sample-summary`'s `SAMPLE_FINANCE_SUMMARY`), marked `sample`: for development only.                                                                  |
+| `finance-folder-source` | `folderFinanceSource({ address, identity, token?, fetch? })` | The Finance folder's one item through the folder client (`identity` null: locked), checked by `checkFinanceSummary`; an item failing its signature or encryption check throws. |
+| `finance-folder`        | `FINANCE_FOLDER_METADATA`, `isFinanceFolder`                 | The folder's metadata, `{ name: "Finance" }`.                                                                                                                                  |
+
+### Checks
+
+- `finance-summary-check`: `checkFinanceSummary(value)` checks version 1 and every field (decimals, dates, kinds,
+  identifiers) and refuses anything that looks like a credential, throwing a `FinanceSummaryError`
+  (`finance-summary-error`) whose message names only the JSON path and the reason
+  (`$.openQuestions[0].detail: looks like an address, a key, an account number or a transaction id`).
+- `sensitive-string-check`: `findSensitiveString(value)`: the path of the first string that looks like a wallet
+  address (Bitcoin, bech32, Ethereum, Solana, Tron…), an extended key (xpub, zpub, xprv…), an IBAN or account number,
+  or an exchange's transaction id, alone or inside a sentence; a key that looks like one is named by its parent
+  (`$.wallets (a key)`). Decimal fields (`quantity`, `…Eur`) must hold a plain decimal; a long hexadecimal hash is
+  allowed only as a record's own `id` (the export's hashed record ids).
+
+### Logic
+
+`finance-decimal` (`addDecimals`, `subtractDecimals`, `compareDecimals`, `centsOf`, `productCents`: exact, on
+`@sharadox/money-web-library`'s decimals, never floats), `finance-valuation` (`valueHoldings`, `financeTotals`,
+`splitByKind`, `splitByPlace`, in whole cents), `finance-tax-year` (`taxYearViews`), `finance-transaction-filter`
+(`filterTransactions`, `sortTransactions`, `transactionChoices`), `finance-open-question` (`listOpenQuestions`),
+`finance-text` (`euroText`, `priceText`, `quantityText`, `shareText`, `timeText`, `placeName`), `finance-words`
+(`FINANCE_WORDS` and the name words, English and European Portuguese). Pieces: `finance-overview`,
+`finance-holding-table`, `finance-history`, `finance-tax-list`, `finance-question-list`, `finance-state-card`.
+
+### The import
+
+`micael-pires-finance-import` (the package's `bin`; `finance-import`'s `runFinanceImport` in code) reads a
+FinanceSummary JSON from STDIN (what micael-pires-investment's `finance-export` writes), checks it with
+`checkFinanceSummary` (an address makes it exit 1 naming only the JSON path), and writes it as the Finance folder's
+one item: the first run makes the folder (its key wrapped to the owner's account by the folder client, as for every
+folder an Access makes), later runs replace the item. It prints only counts
+(`{"folder":"created","holdings":8,"platforms":6,"transactions":35,"taxYears":6,"openQuestions":2}`). Its three
+settings come from the environment only, through `sharadox with-credentials`, never arguments or files:
+`MICAEL_PIRES_APPLICATION_ADDRESS`, `MICAEL_PIRES_FINANCE_IMPORT_TOKEN` (the artificial-intelligence Access token) and
+`END_TO_END_ENCRYPTION_PRIVATE_KEY` (the agent's keys, as end-to-end-encryption-web-library's key file text).
+
+```sh
+finance-export | sharadox with-credentials micael-pires-finance-import
+```

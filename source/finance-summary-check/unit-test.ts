@@ -3,7 +3,11 @@ import { checkFinanceSummary } from "@sharadox/micael-pires-web-library/finance-
 import { FinanceSummaryError } from "@sharadox/micael-pires-web-library/finance-summary-error";
 import { SAMPLE_FINANCE_SUMMARY } from "@sharadox/micael-pires-web-library/finance-sample-summary";
 
-const copy = () => structuredClone(SAMPLE_FINANCE_SUMMARY) as unknown as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+/** A summary to break on purpose, field by field. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Loose = Record<string, any>;
+
+const copy = () => structuredClone(SAMPLE_FINANCE_SUMMARY) as unknown as Loose;
 
 const refusal = (value: unknown) => {
   try {
@@ -26,7 +30,7 @@ test("an unknown version, or not a summary at all, is refused", () => {
 });
 
 test("every field is checked, and the refusal names its path", () => {
-  const cases: [(summary: Record<string, any>) => void, string][] = [ // eslint-disable-line @typescript-eslint/no-explicit-any
+  const cases: [(summary: Loose) => void, string][] = [
     [(summary) => (summary.generatedAt = "yesterday"), "$.generatedAt: not a time"],
     [(summary) => (summary.recordUntil = "2026-13-01"), "$.recordUntil: not a date"],
     [(summary) => delete summary.totals, "$.totals: not an object"],
@@ -34,21 +38,39 @@ test("every field is checked, and the refusal names its path", () => {
     [(summary) => (summary.holdings = {}), "$.holdings: not a list"],
     [(summary) => (summary.holdings[0].kind = "bond"), "$.holdings[0].kind: not one of crypto, stablecoin, stock, etf"],
     [(summary) => (summary.holdings[0].network = 3), "$.holdings[0].network: not a text"],
-    [(summary) => (summary.holdings[1].price = { coingeckoId: "Bitcoin!" }), "$.holdings[1].price.coingeckoId: not an identifier"],
+    [
+      (summary) => (summary.holdings[1].price = { coingeckoId: "Bitcoin!" }),
+      "$.holdings[1].price.coingeckoId: not an identifier",
+    ],
     [(summary) => (summary.holdings[5].price = { lastKnownEur: "1" }), "$.holdings[5].price.at: not a date"],
     [(summary) => (summary.holdings[5].price = "1"), "$.holdings[5].price: not an object"],
     [(summary) => (summary.holdings[0].place = "Trezor Wallet"), "$.holdings[0].place: not an identifier"],
-    [(summary) => (summary.platforms[0].place.kind = "bank"), "$.platforms[0].place.kind: not one of exchange, broker, hardware-wallet, software-wallet"],
-    [(summary) => (summary.transactions[0].kind = "gift"), "$.transactions[0].kind: not one of deposit, withdrawal, buy, sell, swap, transfer, fee, staking-reward, interest, dividend, futures-result"],
+    [
+      (summary) => (summary.platforms[0].place.kind = "bank"),
+      "$.platforms[0].place.kind: not one of exchange, broker, hardware-wallet, software-wallet",
+    ],
+    [
+      (summary) => (summary.transactions[0].kind = "gift"),
+      "$.transactions[0].kind: not one of deposit, withdrawal, buy, sell, swap, transfer, fee, staking-reward, interest, dividend, futures-result",
+    ],
     [(summary) => (summary.transactions[0].feeEur = null), "$.transactions[0].feeEur: not a decimal"],
     [(summary) => (summary.transactions[5].counterpart = []), "$.transactions[5].counterpart: not an object"],
-    [(summary) => (summary.transactions[5].counterpart.quantity = "many"), "$.transactions[5].counterpart.quantity: not a decimal"],
+    [
+      (summary) => (summary.transactions[5].counterpart.quantity = "many"),
+      "$.transactions[5].counterpart.quantity: not a decimal",
+    ],
     [(summary) => (summary.taxYears[0].year = 21), "$.taxYears[0].year: not a year"],
     [(summary) => (summary.taxYears[0].crypto.sales = -1), "$.taxYears[0].crypto.sales: not a count"],
     [(summary) => (summary.taxYears[0].declared = "yes"), "$.taxYears[0].declared: not true or false"],
-    [(summary) => (summary.taxYears[2].undeclared[0].description = ""), "$.taxYears[2].undeclared[0].description: not a text"],
+    [
+      (summary) => (summary.taxYears[2].undeclared[0].description = ""),
+      "$.taxYears[2].undeclared[0].description: not a text",
+    ],
     [(summary) => (summary.openQuestions[0].date = "March"), "$.openQuestions[0].date: not a date"],
-    [(summary) => (summary.openQuestions[1].identifier = "Older Wallet"), "$.openQuestions[1].identifier: not an identifier"],
+    [
+      (summary) => (summary.openQuestions[1].identifier = "Older Wallet"),
+      "$.openQuestions[1].identifier: not an identifier",
+    ],
   ];
   for (const [change, message] of cases) {
     const summary = copy();

@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/micael-pires-web-library",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Micael Pires's sites and applications: the shared frame, and the content of application.micaelpires.com (the owner's training and nutrition plan).",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -25,6 +25,9 @@
     "LICENSE.md",
     "source/license"
   ],
+  "bin": {
+    "micael-pires-finance-import": "./distribution/finance-import/entry/index.js"
+  },
   "sideEffects": [
     "**/*.css"
   ],

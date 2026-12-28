@@ -80,7 +80,7 @@ export function BarChart({ label, bars, columns, empty }: BarChartProperties) {
           {bars.map((bar) => (
             <tr key={bar.key}>
               <th scope="row">{bar.label}</th>
-              <td>{bar.valueText}</td>
+              <td>{bar.tableText ?? bar.valueText}</td>
               {columns[2] !== undefined && <td>{bar.reference ?? ""}</td>}
             </tr>
           ))}

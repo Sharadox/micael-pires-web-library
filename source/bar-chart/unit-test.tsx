@@ -39,3 +39,16 @@ test("without a reference column, and empty", () => {
   rerender(<BarChart label="Distance" columns={["Week", "Kilometers"]} empty="No data yet." bars={[]} />);
   expect(screen.getByText("No data yet.")).toBeTruthy();
 });
+
+test("a short value on the bar, the exact one in the table", () => {
+  const { container } = render(
+    <BarChart
+      label="By Kind"
+      columns={["Kind", "Value"]}
+      empty="None."
+      bars={[{ key: "crypto", label: "Crypto", value: 1075600, valueText: "€10.8K", tableText: "€10,756.00" }]}
+    />,
+  );
+  expect(screen.getByRole("table", { name: "By Kind" }).textContent).toContain("€10,756.00");
+  expect(container.querySelector("svg")!.textContent).toContain("€10.8K");
+});

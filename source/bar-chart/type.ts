@@ -4,6 +4,8 @@ export type ChartBar = {
   label: string;
   value: number;
   valueText: string;
+  /** The value in the hidden table, when the one on the bar is shortened ("€10,756.00" for "€10.8K"). */
+  tableText?: string;
   /** A value drawn as an outline behind the bar (what was planned, for example). */
   reference?: number;
 };

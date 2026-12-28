@@ -98,7 +98,7 @@ test("a Finance folder emptied by hand gets its item again", async () => {
 test("refuses an address, naming only its JSON path, and writes nothing", async () => {
   const { server, lines, errors, run } = await setUp();
   const address = `0x${"ab".repeat(20)}`;
-  const summary = structuredClone(SAMPLE_FINANCE_SUMMARY) as { openQuestions: { detail: string }[] };
+  const summary = structuredClone(SAMPLE_FINANCE_SUMMARY) as unknown as { openQuestions: { detail: string }[] };
   summary.openQuestions[1]!.detail = `Its address is ${address}.`;
   expect(await run(JSON.stringify(summary))).toBe(1);
   expect(errors).toEqual([

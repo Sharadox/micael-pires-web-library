@@ -13,7 +13,12 @@ const setUp = async () => {
   const agent = await server.addAccess("agent", "owner");
   const client = (user: typeof owner) =>
     createFolderClient({ address: ADDRESS, token: user.token, fetch: server.fetch, identity: user.identity });
-  const source = folderFinanceSource({ address: ADDRESS, identity: owner.identity, fetch: server.fetch, token: owner.token });
+  const source = folderFinanceSource({
+    address: ADDRESS,
+    identity: owner.identity,
+    fetch: server.fetch,
+    token: owner.token,
+  });
   return { server, owner, agent, client, source };
 };
 

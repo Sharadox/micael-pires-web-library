@@ -45,21 +45,23 @@ const ROWS: readonly Row[] = [
   ["2026-12-02", "fee", "etoro", "EUR", "5", "5.00"],
 ];
 
-const transactions: FinanceTransaction[] = ROWS.map(([date, kind, place, asset, quantity, valueEur, feeEur], index) => ({
-  id: `sample-${String(index + 1).padStart(4, "0")}`,
-  date,
-  kind,
-  place,
-  asset,
-  quantity,
-  ...(valueEur === undefined ? {} : { valueEur }),
-  ...(feeEur === undefined ? {} : { feeEur }),
-  ...(kind === "transfer"
-    ? { counterpart: { place: asset === "BTC" ? "trezor" : asset === "SOL" ? "phantom" : "metamask" } }
-    : kind === "swap"
-      ? { counterpart: { asset: "SOL", quantity: "9" } }
-      : {}),
-}));
+const transactions: FinanceTransaction[] = ROWS.map(
+  ([date, kind, place, asset, quantity, valueEur, feeEur], index) => ({
+    id: `sample-${String(index + 1).padStart(4, "0")}`,
+    date,
+    kind,
+    place,
+    asset,
+    quantity,
+    ...(valueEur === undefined ? {} : { valueEur }),
+    ...(feeEur === undefined ? {} : { feeEur }),
+    ...(kind === "transfer"
+      ? { counterpart: { place: asset === "BTC" ? "trezor" : asset === "SOL" ? "phantom" : "metamask" } }
+      : kind === "swap"
+        ? { counterpart: { asset: "SOL", quantity: "9" } }
+        : {}),
+  }),
+);
 
 /**
  * A made-up FinanceSummary for development and tests: a few crypto holdings across an exchange, a hardware wallet
