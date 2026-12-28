@@ -18,4 +18,9 @@ export interface BarChartProperties {
   columns: readonly [string, string, string?];
   /** The text shown when there are no bars. */
   empty: string;
+  /**
+   * `vertical` (the default): bars side by side, each label under its bar, every slot as wide as the longest label.
+   * `horizontal`: one row per bar, its label on the left, the bar, and its value at the end; best for named categories.
+   */
+  orientation?: "vertical" | "horizontal";
 }
