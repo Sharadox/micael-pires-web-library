@@ -92,3 +92,23 @@ test("anything that looks like an address, a key or an account number is refused
   extra.note = `bc1q${"x".repeat(38)}`;
   expect(refusal(extra)).toBe("$.note: looks like an address, a key, an account number or a transaction id");
 });
+
+test("accepts the export's own id formats, and long signed quantities, as they are", () => {
+  const ids = [
+    "kraken-trade-0123456789abcdef0123",
+    "wallet-arrival-0123456789abcdef0123-usdt",
+    "manual-01890a5d-ac96-774b-bcce-b302099a8057",
+    "binance-futures-futures-result-0123456789abcdef0123",
+  ];
+  for (const id of ids) {
+    const summary = copy();
+    summary.transactions[0].id = id;
+    summary.openQuestions[0].identifier = id;
+    expect(() => checkFinanceSummary(summary), id).not.toThrow();
+  }
+  const summary = copy();
+  summary.transactions[0].quantity = "-1234567890.123456789012345678";
+  summary.transactions[0].valueEur = "-1234567890.12";
+  summary.holdings[0].quantity = "123456789012.000000000000000001";
+  expect(() => checkFinanceSummary(summary)).not.toThrow();
+});
