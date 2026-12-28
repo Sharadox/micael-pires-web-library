@@ -1,11 +1,12 @@
 import type { HealthArea, HealthAreaKey } from "@sharadox/micael-pires-web-library/health-area/type";
+import { FINANCE_WORDS } from "@sharadox/micael-pires-web-library/finance-words";
 import { HEALTH_WORDS } from "@sharadox/micael-pires-web-library/health-words";
 
 const { today, training, nutrition, progress, data } = HEALTH_WORDS;
 
 /**
- * The five areas of application.micaelpires.com in order, each with its sections (their ids are the sections'
- * anchors): Today, Training, Nutrition, Progress and Data.
+ * The six areas of application.micaelpires.com in order, each with its sections (their ids are the sections'
+ * anchors): Today, Training, Nutrition, Progress, Finance and Data.
  *
  * @example
  * HEALTH_AREAS.map((area) => `/en${area.path}`); // ["/en", "/en/training", …]
@@ -62,6 +63,18 @@ export const HEALTH_AREAS: readonly HealthArea[] = [
       { id: "body", title: progress.bodyTitle },
       { id: "progressions", title: progress.progressionsTitle },
       { id: "pain", title: progress.painTitle },
+    ],
+  },
+  {
+    key: "finance",
+    path: "/finance",
+    ...HEALTH_WORDS.area.finance,
+    sections: [
+      { id: "overview", title: FINANCE_WORDS.overview.title },
+      { id: "holdings", title: FINANCE_WORDS.holdings.title },
+      { id: "history", title: FINANCE_WORDS.history.title },
+      { id: "taxes", title: FINANCE_WORDS.taxes.title },
+      { id: "open-questions", title: FINANCE_WORDS.questions.title },
     ],
   },
   {

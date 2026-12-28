@@ -210,6 +210,13 @@ export const HEALTH_WORDS = {
         pt: "Como está a correr, a partir dos seus registos: sequências, treinos, corrida, nutrientes, corpo e dor.",
       },
     },
+    finance: {
+      title: { en: "Finance", pt: "Finanças" },
+      description: {
+        en: "Your investments, end-to-end encrypted: what you hold and where, what it is worth, every transaction, your taxes and what is still open.",
+        pt: "Os seus investimentos, encriptados ponta a ponta: o que tem e onde, quanto vale, cada transação, os seus impostos e o que está em aberto.",
+      },
+    },
     data: {
       title: { en: "Data", pt: "Dados" },
       description: {
