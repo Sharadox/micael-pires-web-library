@@ -31,7 +31,10 @@ export type FinanceAssetKind = "crypto" | "stablecoin" | "stock" | "etf";
 
 /** A place the owner keeps assets: an exchange, a broker or a wallet, named generically, never by address. */
 export type FinancePlace = {
-  /** Kebab case: `kraken`, `binance`, `bybit`, `etoro`, `trezor`, `metamask`, `phantom`, `old-metamask`, `hyperliquid`. */
+  /**
+   * Any kebab-case name (`kraken`, `binance`, `binance-futures`, `etoro`, `wallet`, `old-metamask`, `hyperliquid`…);
+   * the interface names an unknown one by its identifier in Title Case.
+   */
   identifier: string;
   kind: "exchange" | "broker" | "hardware-wallet" | "software-wallet";
 };
@@ -47,7 +50,10 @@ export type FinanceHolding = {
   quantity: string;
   /** What the remaining lots cost, in euros (first in, first out). */
   costEur: string;
-  /** How the browser prices it: a CoinGecko id for crypto; stocks and ETFs carry their last known value. */
+  /**
+   * How the browser prices it: a CoinGecko id for crypto; stocks and ETFs (eToro CFDs on US ETFs included) carry
+   * their last known price per unit, in euros, and its day.
+   */
   price: { coingeckoId: string } | { lastKnownEur: string; at: string };
 };
 
@@ -81,12 +87,17 @@ export type FinanceTransaction = {
   kind: FinanceTransactionKind;
   /** A place identifier. */
   place: string;
+  /** The asset moved; a dividend's is `USD` (net dollars), its instrument in `counterpart.asset`. */
   asset: string;
+  /** Signed: a futures result's loss is negative. */
   quantity: string;
-  /** The euro value on the day (the ECB's rate for dollar amounts), when known. */
+  /**
+   * The euro value on the day (the ECB's rate for dollar amounts), signed like `quantity`; left out when unknown (some
+   * fees and transfers in coins other than dollars), shown as a dash and never summed.
+   */
   valueEur?: string;
   feeEur?: string;
-  /** For a swap or a transfer: the other side. */
+  /** For a swap or a transfer: the other side; for a dividend, the instrument (`asset`). */
   counterpart?: { asset?: string; quantity?: string; place?: string };
 };
 
@@ -102,9 +113,9 @@ export type FinanceTaxYear = {
     sales: number;
   };
   stocks: { gainEur: string; lossEur: string; dividendsEur: string; withheldTaxEur: string; sales: number };
-  /** The year's figures the record shows as not declared yet, each saying why it matters. */
+  /** Every declarable figure of the year not declared yet, each described ("accountant to confirm" for now). */
   undeclared: readonly { description: string; amountEur: string }[];
-  /** Whether the record marks the year as declared. */
+  /** Whether the record marks the year as declared (always false for now). */
   declared: boolean;
 };
 

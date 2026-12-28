@@ -53,7 +53,7 @@ test("the choices the filters offer: years newest first, kinds in their order, p
       "dividend",
       "futures-result",
     ],
-    places: ["binance", "etoro", "kraken"],
-    assets: ["ASML", "BTC", "DOT", "ETH", "EUR", "IWDA", "SOL", "USDC", "USDT", "VWCE"],
+    places: ["binance", "etoro", "kraken", "metamask", "phantom"],
+    assets: ["ASML", "BTC", "DOT", "ETH", "EUR", "IWDA", "SOL", "USD", "USDC", "USDT", "VWCE"],
   });
 });

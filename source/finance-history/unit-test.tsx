@@ -16,17 +16,17 @@ const choose = (label: string, option: string) => {
 
 test("newest first, twenty to a page, with the pages to move through", () => {
   render(<FinanceHistory locale="en" transactions={SAMPLE_FINANCE_SUMMARY.transactions} />);
-  expect(screen.getByText("35 transactions")).toBeTruthy();
+  expect(screen.getByText("79 transactions")).toBeTruthy();
   expect(rows()).toHaveLength(20);
   expect(rows()[0]!.textContent).toContain("Dec 2, 2026");
-  expect(screen.getByText("Page 1 of 2")).toBeTruthy();
+  expect(screen.getByText("Page 1 of 4")).toBeTruthy();
   expect((screen.getByRole("button", { name: "Previous Page" }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(screen.getByRole("button", { name: "Next Page" }));
-  expect(screen.getByText("Page 2 of 2")).toBeTruthy();
-  expect(rows()).toHaveLength(15);
+  for (let step = 0; step < 3; step += 1) fireEvent.click(screen.getByRole("button", { name: "Next Page" }));
+  expect(screen.getByText("Page 4 of 4")).toBeTruthy();
+  expect(rows()).toHaveLength(19);
   expect((screen.getByRole("button", { name: "Next Page" }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Previous Page" }));
-  expect(screen.getByText("Page 1 of 2")).toBeTruthy();
+  expect(screen.getByText("Page 3 of 4")).toBeTruthy();
 });
 
 test("filters by year, kind, place and asset; clearing shows everything again", () => {
@@ -39,7 +39,7 @@ test("filters by year, kind, place and asset; clearing shows everything again", 
   choose("Place", "Binance");
   expect(screen.getByRole("heading", { name: "No Transactions Match" })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Clear Filters" }));
-  expect(screen.getByText("35 transactions")).toBeTruthy();
+  expect(screen.getByText("79 transactions")).toBeTruthy();
   choose("Asset", "BTC");
   expect(screen.getByText("6 transactions")).toBeTruthy();
   expect(rows().some((row) => row.textContent!.includes("To Trezor"))).toBe(true);

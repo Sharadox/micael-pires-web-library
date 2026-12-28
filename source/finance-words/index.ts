@@ -252,8 +252,8 @@ export const FINANCE_WORDS = {
     estimate: { en: "Estimate at 28%", pt: "Estimativa a 28%" },
     undeclaredTitle: { en: "Not Declared Yet", pt: "Ainda Não Declarado" },
     undeclaredNote: {
-      en: "A small amount, calmly: talk to an accountant about declaring it, late if need be.",
-      pt: "Um valor pequeno, com calma: fale com um contabilista sobre como declará-lo, mesmo que fora de prazo.",
+      en: "Nothing urgent: go through these figures with an accountant, who confirms what to declare and how, late if need be.",
+      pt: "Nada urgente: reveja estes valores com um contabilista, que confirma o que declarar e como, mesmo que fora de prazo.",
     },
     none: { en: "No tax years in the record yet.", pt: "Ainda não há anos fiscais no registo." },
   },

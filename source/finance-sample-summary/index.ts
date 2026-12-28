@@ -28,16 +28,16 @@ const ROWS: readonly Row[] = [
   ["2023-10-20", "transfer", "kraken", "BTC", "0.0742", undefined, "0.25"],
   ["2024-01-15", "deposit", "etoro", "EUR", "1000", "1000"],
   ["2024-01-16", "buy", "etoro", "IWDA", "8", "720.00"],
-  ["2024-05-28", "dividend", "etoro", "VWCE", "8", "18.40"],
+  ["2024-05-28", "dividend", "etoro", "USD", "19.90", "18.40"],
   ["2024-07-01", "sell", "kraken", "DOT", "0.84", "5.10", "0.05"],
   ["2024-11-11", "buy", "kraken", "ETH", "0.35", "940.00", "2.40"],
   ["2024-11-12", "transfer", "kraken", "ETH", "0.35", undefined, "1.10"],
   ["2025-03-03", "deposit", "kraken", "EUR", "1500", "1500"],
   ["2025-03-04", "buy", "kraken", "SOL", "6.2", "720.40", "1.80"],
   ["2025-03-05", "transfer", "kraken", "SOL", "6.2", undefined, "0.01"],
-  ["2025-05-27", "dividend", "etoro", "VWCE", "12", "22.10"],
+  ["2025-05-27", "dividend", "etoro", "USD", "23.85", "22.10"],
   ["2025-06-02", "buy", "etoro", "VWCE", "4", "440.00"],
-  ["2025-09-19", "futures-result", "kraken", "BTC", "0.0012", "-48.60", "0.90"],
+  ["2025-09-19", "futures-result", "kraken", "BTC", "-0.0006", "-48.60", "0.90"],
   ["2026-02-10", "buy", "etoro", "ASML", "1", "610.00"],
   ["2026-06-01", "buy", "kraken", "USDC", "350", "350.00"],
   ["2026-08-21", "buy", "kraken", "BTC", "0.0105", "690.00", "1.70"],
@@ -45,7 +45,33 @@ const ROWS: readonly Row[] = [
   ["2026-12-02", "fee", "etoro", "EUR", "5", "5.00"],
 ];
 
-const transactions: FinanceTransaction[] = ROWS.map(
+/** Monthly staking rewards, for a History of a realistic length: ETH from December 2024, SOL from April 2025. */
+const month = (start: string, count: number) =>
+  Array.from({ length: count }, (_, index) => {
+    const [year, number] = start.split("-").map(Number) as [number, number];
+    const date = new Date(Date.UTC(year, number - 1 + index, 28));
+    return date.toISOString().slice(0, 10);
+  });
+const REWARDS: readonly Row[] = [
+  ...month("2024-12", 24).map((date, index): Row => [
+    date,
+    "staking-reward",
+    "metamask",
+    "ETH",
+    "0.0021",
+    String(5.4 + (index % 5) * 0.3),
+  ]),
+  ...month("2025-04", 20).map((date, index): Row => [
+    date,
+    "staking-reward",
+    "phantom",
+    "SOL",
+    "0.031",
+    String(3.9 + (index % 4) * 0.2),
+  ]),
+];
+
+const transactions: FinanceTransaction[] = [...ROWS, ...REWARDS].map(
   ([date, kind, place, asset, quantity, valueEur, feeEur], index) => ({
     id: `sample-${String(index + 1).padStart(4, "0")}`,
     date,
@@ -59,7 +85,9 @@ const transactions: FinanceTransaction[] = ROWS.map(
       ? { counterpart: { place: asset === "BTC" ? "trezor" : asset === "SOL" ? "phantom" : "metamask" } }
       : kind === "swap"
         ? { counterpart: { asset: "SOL", quantity: "9" } }
-        : {}),
+        : kind === "dividend"
+          ? { counterpart: { asset: "VWCE" } }
+          : {}),
   }),
 );
 

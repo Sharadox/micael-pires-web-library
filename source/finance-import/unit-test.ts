@@ -59,7 +59,7 @@ test("the first run makes the Finance folder, wrapped to the owner, with the sum
     folder: "created",
     holdings: 8,
     platforms: 6,
-    transactions: 35,
+    transactions: 79,
     taxYears: 6,
     openQuestions: 2,
   });

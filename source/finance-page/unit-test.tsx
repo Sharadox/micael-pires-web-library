@@ -34,7 +34,7 @@ test("the sample: every section with its sentence and a Sample Data badge, value
   expect(screen.getAllByText("Sample Data").length).toBeGreaterThanOrEqual(6);
   expect(screen.queryByText("End-to-End Encrypted")).toBeNull();
   expect(screen.getAllByRole("table", { name: "Holdings" }).length).toBeGreaterThan(0);
-  expect(screen.getByText("35 transactions")).toBeTruthy();
+  expect(screen.getByText("79 transactions")).toBeTruthy();
   expect(screen.getByRole("heading", { name: "2023" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "An Unknown USDT Flow" })).toBeTruthy();
 });
