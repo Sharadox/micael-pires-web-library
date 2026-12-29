@@ -230,6 +230,31 @@ Helpers: `health-plan-content` (`HEALTH_PLAN`, `HEALTH_DRAWINGS`), `health-plan`
 Every titled card and section has a description under its title (`heading-description/unit-test.ts` runs the
 interface's `checkHeadingDescriptions`). Drawings are monochrome `currentColor`.
 
+## The Application in the account system
+
+`application-declaration`: `MICAEL_PIRES_APPLICATION` (account-web-library's `SubApplicationSetUp`), the Micael
+Pires Application (application.micaelpires.com) as a closed sub-Application of the Sharadox Account's
+(`ACCOUNT_APPLICATION.identifier`, `sharadox-web-application`), modeled on Sharadox Calendar:
+
+- identifier `micael-pires-application-web-application`, Role prefix `micael-pires-application` (Index Role
+  `micael-pires-application-index`; the Ban Role `micael-pires-application-ban` and the entry Role
+  `micael-pires-application-entry` come by themselves);
+- Actions `finance` and `health` in every way, `account-key` (create, read) and encrypted-folder-web-library's
+  `FOLDER_ACTIONS` in every way, all permitted by the Index Role, none asking for a recent Authentication;
+- languages `["pt"]` besides English, `closed: true` (only the owner and the accounts holding the entry Role get in),
+  ban exceptions for every `read` (a banned account still reads and exports its data);
+- return addresses: `https://application.micaelpires.com/api/sign-in/complete`,
+  `https://development.application.micaelpires.com/api/sign-in/complete` and the branch pattern
+  `https://*.development.application.micaelpires.com/api/sign-in/complete` (honored only off production).
+
+The account site's seed and the application's deploy step both pass it to `setUpSubApplication`, so the two match:
+
+```ts
+import { MICAEL_PIRES_APPLICATION } from "@sharadox/micael-pires-web-library/application-declaration";
+
+await setUpSubApplication(server, MICAEL_PIRES_APPLICATION);
+```
+
 ## Finance
 
 The Finance area of application.micaelpires.com: the owner's investments dashboard, beside Health (the sixth area,
