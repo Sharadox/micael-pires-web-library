@@ -19,6 +19,21 @@ const TRANSACTION_KINDS = [
   "dividend",
   "futures-result",
 ];
+const YEAR_STATUSES = ["ready", "blocked", "nothing-to-declare"];
+const DECLARATION_KINDS = [
+  "crypto-held-long",
+  "crypto-held-short",
+  "security-sale",
+  "derivative-result",
+  "dividend",
+  "crypto-income",
+  "crypto-disposal-unknown",
+  "foreign-account",
+];
+const ANNEXES = ["E", "G", "G1", "J"];
+const FIGURE_KINDS = ["realization", "acquisition", "expenses", "net-income", "gross-income", "foreign-tax"];
+/** A country's code in the Modelo 3's Table X: three digits. */
+const COUNTRY = /^\d{3}$/;
 const DECIMAL = /^-?\d+(\.\d+)?$/;
 const IDENTIFIER = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
@@ -66,6 +81,50 @@ const fields = (value: Value, path: string, checks: Record<string, (value: unkno
 const each = (value: unknown, path: string, check: (item: Value, path: string) => void) =>
   list(value, path).forEach((item, index) => check(object(item, `${path}[${index}]`), `${path}[${index}]`));
 
+const country = (value: unknown, path: string) => {
+  if (typeof value !== "string" || !COUNTRY.test(value)) refuse(path, "not a country code");
+};
+
+/** A declaration line, its blockers among the open questions `known`. */
+const declarationLine = (line: Value, path: string, known: ReadonlySet<unknown>) =>
+  fields(line, path, {
+    identifier,
+    kind: (kind, where) => oneOf(kind, where, DECLARATION_KINDS),
+    annex: (annex, where) => optional(annex, where, (given) => oneOf(given, where, ANNEXES)),
+    table: (table, where) => optional(table, where, text),
+    field: (field, where) => optional(field, where, text),
+    sourceCountry: (code, where) => optional(code, where, country),
+    counterpartCountry: (code, where) => optional(code, where, country),
+    description: text,
+    figures: (figures, where) =>
+      each(figures, where, (figure, inner) =>
+        fields(figure, inner, { kind: (kind, at) => oneOf(kind, at, FIGURE_KINDS), amountEur: decimal }),
+      ),
+    entries: (entries, where) =>
+      optional(entries, where, (given) => {
+        if (!Number.isInteger(given) || (given as number) < 1) refuse(where, "not a count");
+      }),
+    sourceDocuments: (documents, where) => {
+      if (list(documents, where).length === 0) refuse(where, "no document");
+      (documents as unknown[]).forEach((document, index) => text(document, `${where}[${index}]`));
+    },
+    blockedBy: (blockers, where) =>
+      list(blockers, where).forEach((blocker, index) => {
+        if (!known.has(blocker)) refuse(`${where}[${index}]`, "not an open question");
+      }),
+    confirm: (confirm, where) => {
+      if (confirm !== true) refuse(where, "not true");
+    },
+  });
+
+/** What a year's lines give: nothing to declare without a line, blocked when one waits on a question, else ready. */
+const statusOf = (lines: readonly Value[]) =>
+  lines.length === 0
+    ? "nothing-to-declare"
+    : lines.some((line) => (line.blockedBy as unknown[]).length > 0)
+      ? "blocked"
+      : "ready";
+
 const price = (value: unknown, path: string) => {
   const given = object(value, path);
   if ("coingeckoId" in given) return identifier(given.coingeckoId, `${path}.coingeckoId`);
@@ -73,7 +132,8 @@ const price = (value: unknown, path: string) => {
 };
 
 /**
- * Checks that a JSON value is a FinanceSummary this interface knows (version 1, every field of its type) and holds
+ * Checks that a JSON value is a FinanceSummary this interface knows (version 2, every field of its type, each tax year's status the one its
+ * declaration lines give, every blocker an open question) and holds
  * nothing that looks like a wallet address, an extended key, an account number or a transaction id
  * (`findSensitiveString`). It answers the value as a FinanceSummary, or throws a FinanceSummaryError naming only the
  * JSON path and the reason, never the value. The import and the Finance area both run it.
@@ -83,7 +143,12 @@ const price = (value: unknown, path: string) => {
  */
 export function checkFinanceSummary(value: unknown): FinanceSummary {
   const summary = object(value, "$");
-  if (summary.version !== 1) refuse("$.version", "an unknown version");
+  if (summary.version !== 2) refuse("$.version", "an unknown version");
+  const known = new Set(
+    Array.isArray(summary.openQuestions)
+      ? summary.openQuestions.map((question) => (question as Value | null)?.identifier)
+      : [],
+  );
   fields(summary, "$", {
     generatedAt: (given, path) => {
       if (typeof given !== "string" || !TIME.test(given) || Number.isNaN(Date.parse(given))) refuse(path, "not a time");
@@ -165,10 +230,16 @@ export function checkFinanceSummary(value: unknown): FinanceSummary {
               withheldTaxEur: decimal,
               sales: count,
             }),
-          undeclared: (undeclared, where) =>
-            each(undeclared, where, (item, inner) => fields(item, inner, { description: text, amountEur: decimal })),
-          declared: (declared, where) => {
-            if (typeof declared !== "boolean") refuse(where, "not true or false");
+          status: (status, where) => oneOf(status, where, YEAR_STATUSES),
+          declaration: (declaration, where) => {
+            const seen = new Set<unknown>();
+            each(declaration, where, (line, inner) => {
+              declarationLine(line, inner, known);
+              if (seen.has(line.identifier)) refuse(`${inner}.identifier`, "not unique in its year");
+              seen.add(line.identifier);
+            });
+            const given = statusOf(declaration as Value[]);
+            if (year.status !== given) refuse(`${at}.status`, `not what its lines give (${given})`);
           },
         }),
       ),

@@ -24,7 +24,8 @@ test("the sample passes as it is", () => {
 });
 
 test("an unknown version, or not a summary at all, is refused", () => {
-  expect(refusal({ ...copy(), version: 2 })).toBe("$.version: an unknown version");
+  expect(refusal({ ...copy(), version: 1 })).toBe("$.version: an unknown version");
+  expect(refusal({ ...copy(), version: 3 })).toBe("$.version: an unknown version");
   expect(refusal(null)).toBe("$: not an object");
   expect(refusal([])).toBe("$: not an object");
 });
@@ -61,15 +62,89 @@ test("every field is checked, and the refusal names its path", () => {
     ],
     [(summary) => (summary.taxYears[0].year = 21), "$.taxYears[0].year: not a year"],
     [(summary) => (summary.taxYears[0].crypto.sales = -1), "$.taxYears[0].crypto.sales: not a count"],
-    [(summary) => (summary.taxYears[0].declared = "yes"), "$.taxYears[0].declared: not true or false"],
     [
-      (summary) => (summary.taxYears[2].undeclared[0].description = ""),
-      "$.taxYears[2].undeclared[0].description: not a text",
+      (summary) => (summary.taxYears[0].status = "declared"),
+      "$.taxYears[0].status: not one of ready, blocked, nothing-to-declare",
     ],
+    [(summary) => (summary.taxYears[2].declaration = {}), "$.taxYears[2].declaration: not a list"],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].identifier = "Short Term"),
+      "$.taxYears[2].declaration[0].identifier: not an identifier",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].kind = "gift"),
+      "$.taxYears[2].declaration[0].kind: not one of crypto-held-long, crypto-held-short, security-sale, derivative-result, dividend, crypto-income, crypto-disposal-unknown, foreign-account",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].annex = "Z"),
+      "$.taxYears[2].declaration[0].annex: not one of E, G, G1, J",
+    ],
+    [(summary) => (summary.taxYears[2].declaration[0].table = ""), "$.taxYears[2].declaration[0].table: not a text"],
+    [(summary) => (summary.taxYears[2].declaration[0].field = 30), "$.taxYears[2].declaration[0].field: not a text"],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].counterpartCountry = "Ireland"),
+      "$.taxYears[2].declaration[0].counterpartCountry: not a country code",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].sourceCountry = "84"),
+      "$.taxYears[2].declaration[0].sourceCountry: not a country code",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].description = " "),
+      "$.taxYears[2].declaration[0].description: not a text",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].figures[0].kind = "profit"),
+      "$.taxYears[2].declaration[0].figures[0].kind: not one of realization, acquisition, expenses, net-income, gross-income, foreign-tax",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].figures[0].amountEur = "a lot"),
+      "$.taxYears[2].declaration[0].figures[0].amountEur: not a decimal",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].entries = 0),
+      "$.taxYears[2].declaration[0].entries: not a count",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].entries = "2"),
+      "$.taxYears[2].declaration[0].entries: not a count",
+    ],
+    [(summary) => (summary.openQuestions = {}), "$.taxYears[2].declaration[0].blockedBy[0]: not an open question"],
+    [(summary) => (summary.openQuestions = [null]), "$.taxYears[2].declaration[0].blockedBy[0]: not an open question"],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments = []),
+      "$.taxYears[2].declaration[0].sourceDocuments: no document",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments[0] = ""),
+      "$.taxYears[2].declaration[0].sourceDocuments[0]: not a text",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].blockedBy = ["no-such-question"]),
+      "$.taxYears[2].declaration[0].blockedBy[0]: not an open question",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].blockedBy = "usdt-flow"),
+      "$.taxYears[2].declaration[0].blockedBy: not a list",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].confirm = false),
+      "$.taxYears[2].declaration[0].confirm: not true",
+    ],
+    [
+      (summary) => summary.taxYears[2].declaration.push(structuredClone(summary.taxYears[2].declaration[0])),
+      "$.taxYears[2].declaration[1].identifier: not unique in its year",
+    ],
+    [(summary) => (summary.taxYears[2].status = "ready"), "$.taxYears[2].status: not what its lines give (blocked)"],
+    [
+      (summary) => (summary.taxYears[0].status = "ready"),
+      "$.taxYears[0].status: not what its lines give (nothing-to-declare)",
+    ],
+    [(summary) => (summary.taxYears[3].status = "blocked"), "$.taxYears[3].status: not what its lines give (ready)"],
     [(summary) => (summary.openQuestions[0].date = "March"), "$.openQuestions[0].date: not a date"],
     [
-      (summary) => (summary.openQuestions[1].identifier = "Older Wallet"),
-      "$.openQuestions[1].identifier: not an identifier",
+      (summary) => (summary.openQuestions[2].identifier = "Older Wallet"),
+      "$.openQuestions[2].identifier: not an identifier",
     ],
   ];
   for (const [change, message] of cases) {
@@ -110,5 +185,6 @@ test("accepts the export's own id formats, and long signed quantities, as they a
   summary.transactions[0].quantity = "-1234567890.123456789012345678";
   summary.transactions[0].valueEur = "-1234567890.12";
   summary.holdings[0].quantity = "123456789012.000000000000000001";
+  summary.taxYears[2].declaration[0].entries = 2;
   expect(() => checkFinanceSummary(summary)).not.toThrow();
 });

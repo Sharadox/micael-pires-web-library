@@ -290,8 +290,9 @@ ids)` reads at once and every minute.
 
 ### Checks
 
-- `finance-summary-check`: `checkFinanceSummary(value)` checks version 1 and every field (decimals, dates, kinds,
-  identifiers) and refuses anything that looks like a credential, throwing a `FinanceSummaryError`
+- `finance-summary-check`: `checkFinanceSummary(value)` checks version 2 and every field (decimals, dates, kinds,
+  identifiers; each tax year's status is the one its declaration lines give, and every line's `blockedBy` names an
+  open question) and refuses anything that looks like a credential, throwing a `FinanceSummaryError`
   (`finance-summary-error`) whose message names only the JSON path and the reason
   (`$.openQuestions[0].detail: looks like an address, a key, an account number or a transaction id`).
 - `sensitive-string-check`: `findSensitiveString(value)`: the path of the first string that looks like a wallet
@@ -304,11 +305,26 @@ ids)` reads at once and every minute.
 
 `finance-decimal` (`addDecimals`, `subtractDecimals`, `compareDecimals`, `centsOf`, `productCents`: exact, on
 `@sharadox/money-web-library`'s decimals, never floats), `finance-valuation` (`valueHoldings`, `financeTotals`,
-`splitByKind`, `splitByPlace`, in whole cents), `finance-tax-year` (`taxYearViews`), `finance-transaction-filter`
+`splitByKind`, `splitByPlace`, in whole cents), `finance-tax-year` (`taxYearViews`: status, filing window, `late`, `inProgress`, nets and
+the 28% estimate), `finance-question-anchor` (`openQuestionAnchor`), `finance-transaction-filter`
 (`filterTransactions`, `sortTransactions`, `transactionChoices`), `finance-open-question` (`listOpenQuestions`),
 `finance-text` (`euroText`, `priceText`, `quantityText`, `shareText`, `timeText`, `placeName`), `finance-words`
 (`FINANCE_WORDS` and the name words, English and European Portuguese). Pieces: `finance-overview`,
-`finance-holding-table`, `finance-history`, `finance-tax-list`, `finance-question-list`, `finance-state-card`.
+`finance-holding-table`, `finance-history`, `finance-tax-list`, `finance-declaration-table`, `finance-question-list`,
+`finance-state-card`.
+
+### Taxes: the declaration helper
+
+Each tax year (`FinanceTaxYear`) carries its `status` (`ready`, `blocked`, `nothing-to-declare`) and its
+`declaration`: one `FinanceDeclarationLine` per thing to declare on the IRS Modelo 3, with its `annex` (`G1`, `J`…),
+`table` (quadro: `7`, `9.4A`, `9.2A`, `9.2B`, `8A`, `11`), `field` (code: `G01`, `G20`, `G30`, `E11`), the Table X
+country codes (`sourceCountry`, `counterpartCountry`), each left out where it is still to confirm, the `figures` to
+type in (realization, acquisition, expenses, net income, gross income, tax paid abroad), how many rows (`entries`),
+the `sourceDocuments` in words (never ids), the open questions it waits on (`blockedBy`), and `confirm: true` (an
+accountant confirms every line). `FinanceDeclarationTable` lists a year's lines with a copy button per figure, giving
+it as the Portal das Finanças takes it (`185,20`), and links each blocker to its Open Questions card
+(`#open-question-<identifier>`). A past year whose filing window (1 April to 30 June of the next year) has closed gets
+a calm note: it can still be declared, late, with an accountant.
 
 ### The import
 
@@ -317,7 +333,7 @@ FinanceSummary JSON from STDIN (what micael-pires-investment's `finance-export` 
 `checkFinanceSummary` (an address makes it exit 1 naming only the JSON path), and writes it as the Finance folder's
 one item: the first run makes the folder (its key wrapped to the owner's account by the folder client, as for every
 folder an Access makes), later runs replace the item. It prints only counts
-(`{"folder":"created","holdings":8,"platforms":6,"transactions":35,"taxYears":6,"openQuestions":2}`). Its three
+(`{"folder":"created","holdings":8,"platforms":6,"transactions":35,"taxYears":6,"openQuestions":3}`). Its three
 settings come from the environment only, through `sharadox with-credentials`, never arguments or files:
 `MICAEL_PIRES_APPLICATION_ADDRESS`, `MICAEL_PIRES_FINANCE_IMPORT_TOKEN` (the artificial-intelligence Access token) and
 `END_TO_END_ENCRYPTION_PRIVATE_KEY` (the agent's keys, as end-to-end-encryption-web-library's key file text).

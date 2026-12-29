@@ -16,6 +16,12 @@ test("one card per question, with what the record knows of it", () => {
   expect(within(wallet as HTMLElement).queryByText("Date")).toBeNull();
 });
 
+test("each question has its own address, for the Taxes section's links to it", () => {
+  render(<FinanceQuestionList locale="en" summary={SAMPLE_FINANCE_SUMMARY} />);
+  const place = document.getElementById("open-question-sol-origin")!;
+  expect(within(place).getByRole("heading", { name: "SOL From a Place Not in the Record" })).toBeTruthy();
+});
+
 test("none; and while on its way", () => {
   const view = render(<FinanceQuestionList locale="pt" summary={{ ...SAMPLE_FINANCE_SUMMARY, openQuestions: [] }} />);
   expect(screen.getByText("Sem questões em aberto: o registo resolve tudo.")).toBeTruthy();

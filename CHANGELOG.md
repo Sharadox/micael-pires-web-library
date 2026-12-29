@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/micael-pires-web-library`, newest first.
 
+## 0.3.0
+
+Taxes is a declaration helper: each tax year (FinanceSummary version 2) has a status (Ready to Declare, Waiting on Questions, Nothing to Declare) and its IRS Modelo 3 lines (annex, quadro, code, Table X countries, figures with copy buttons in the Portal's format, source documents, blockers linking to Open Questions, accountant to confirm), its filing window, and a calm note that past years can still be declared late; replaces declared and undeclared.
+
 ## 0.2.1
 
 Bar chart labels never run together: each slot is as wide as its longest label (weekly charts unchanged), and the new orientation="horizontal" (label, bar, value on one row) draws Finance's By Kind and By Place.

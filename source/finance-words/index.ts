@@ -1,9 +1,11 @@
 import type {
   FinanceAssetKind,
+  FinanceDeclarationFigureKind,
+  FinanceDeclarationKind,
+  FinanceTaxYearStatus,
   FinancePlace,
   FinanceTransactionKind,
 } from "@sharadox/micael-pires-web-library/finance-summary/type";
-import type { FinanceTaxStatus } from "@sharadox/micael-pires-web-library/finance-tax-year/type";
 import type { HealthText } from "@sharadox/micael-pires-web-library/health-locale/type";
 
 /** What a word list of a fixed set of names looks like. */
@@ -41,15 +43,52 @@ export const TRANSACTION_KIND_WORDS: NameWords<FinanceTransactionKind> = {
 };
 
 /** The names of a tax year's states. */
-export const TAX_STATUS_WORDS: NameWords<FinanceTaxStatus> = {
-  declared: { en: "Declared", pt: "Declarado" },
-  "in-progress": { en: "Year in Progress", pt: "Ano em Curso" },
-  "not-declared": { en: "Not Declared Yet", pt: "Ainda Não Declarado" },
+export const TAX_STATUS_WORDS: NameWords<FinanceTaxYearStatus> = {
+  ready: { en: "Ready to Declare", pt: "Pronto a Declarar" },
+  blocked: { en: "Waiting on Questions", pt: "À Espera de Respostas" },
+  "nothing-to-declare": { en: "Nothing to Declare", pt: "Nada a Declarar" },
+};
+
+/** The names of the kinds of declaration line. */
+export const DECLARATION_KIND_WORDS: NameWords<FinanceDeclarationKind> = {
+  "crypto-held-long": { en: "Crypto Held 365 Days or More", pt: "Cripto Detida 365 Dias ou Mais" },
+  "crypto-held-short": { en: "Crypto Held Under 365 Days", pt: "Cripto Detida Menos de 365 Dias" },
+  "security-sale": { en: "Shares and Funds Sold", pt: "Ações e Fundos Vendidos" },
+  "derivative-result": { en: "Derivatives Result", pt: "Resultado de Derivados" },
+  dividend: { en: "Dividends", pt: "Dividendos" },
+  "crypto-income": { en: "Income Paid in Crypto", pt: "Rendimentos Pagos em Cripto" },
+  "crypto-disposal-unknown": { en: "Crypto Sent Somewhere Unknown", pt: "Cripto Enviada Para Destino Desconhecido" },
+  "foreign-account": { en: "Account Abroad", pt: "Conta no Estrangeiro" },
+};
+
+/** The names of the figures to type in, as the form's columns call them. */
+export const DECLARATION_FIGURE_WORDS: NameWords<FinanceDeclarationFigureKind> = {
+  realization: { en: "Realization Value", pt: "Valor de Realização" },
+  acquisition: { en: "Acquisition Value", pt: "Valor de Aquisição" },
+  expenses: { en: "Expenses and Charges", pt: "Despesas e Encargos" },
+  "net-income": { en: "Net Income", pt: "Rendimento Líquido" },
+  "gross-income": { en: "Gross Income", pt: "Rendimento Bruto" },
+  "foreign-tax": { en: "Tax Paid Abroad", pt: "Imposto Pago no Estrangeiro" },
+};
+
+/** The countries the record meets, by their code in the Modelo 3's Table X (the ISO numeric codes). */
+export const COUNTRY_WORDS: Readonly<Record<string, HealthText>> = {
+  "124": { en: "Canada", pt: "Canadá" },
+  "196": { en: "Cyprus", pt: "Chipre" },
+  "250": { en: "France", pt: "França" },
+  "276": { en: "Germany", pt: "Alemanha" },
+  "372": { en: "Ireland", pt: "Irlanda" },
+  "442": { en: "Luxembourg", pt: "Luxemburgo" },
+  "528": { en: "Netherlands", pt: "Países Baixos" },
+  "756": { en: "Switzerland", pt: "Suíça" },
+  "826": { en: "United Kingdom", pt: "Reino Unido" },
+  "840": { en: "United States", pt: "Estados Unidos" },
 };
 
 /**
  * Every word of the Finance area, in American English and European Portuguese: the states, the sections (each with
- * the sentence under its title), the cards, the tables' headers, filters and paging, the tax notes and the prices.
+ * the sentence under its title), the cards, the tables' headers, filters and paging, the tax notes and declaration
+ * lines, and the prices.
  *
  * @example
  * FINANCE_WORDS.overview.valueNow.pt; // "Valor Agora"
@@ -212,36 +251,52 @@ export const FINANCE_WORDS = {
   taxes: {
     title: { en: "Taxes", pt: "Impostos" },
     description: {
-      en: "Your Portuguese tax figures year by year (category G), with what isn't declared yet.",
-      pt: "Os seus valores para o IRS ano a ano (categoria G), com o que ainda não foi declarado.",
+      en: "Your IRS declaration year by year: what to declare, where on the form, and the figures to type in.",
+      pt: "A sua declaração de IRS ano a ano: o que declarar, onde no formulário e os valores a preencher.",
     },
     noteTitle: { en: "How Portugal Taxes These", pt: "Como Portugal Tributa Isto" },
     noteDescription: {
-      en: "The rules in short, so the figures below make sense. This is not tax advice.",
-      pt: "As regras em resumo, para os valores abaixo fazerem sentido. Isto não é aconselhamento fiscal.",
+      en: "The rules in short, so the lines below make sense. This is not tax advice.",
+      pt: "As regras em resumo, para as linhas abaixo fazerem sentido. Isto não é aconselhamento fiscal.",
     },
     noteShort: {
-      en: "Crypto held for less than 365 days: the gain is taxed at 28%, or added to your other income if you choose (Annex G).",
-      pt: "Cripto detida menos de 365 dias: a mais-valia é tributada a 28%, ou englobada nos outros rendimentos, se escolher (Anexo G).",
+      en: "Crypto held for less than 365 days: the gain is taxed at 28%, or added to your other income if you choose. Sold on a foreign platform, it goes in Annex J (table 9.4A); on a Portuguese one, in Annex G.",
+      pt: "Cripto detida menos de 365 dias: a mais-valia é tributada a 28%, ou englobada nos outros rendimentos, se escolher. Vendida numa plataforma estrangeira, vai para o Anexo J (quadro 9.4A); numa portuguesa, para o Anexo G.",
     },
     noteLong: {
-      en: "Crypto held for 365 days or more: the gain is exempt, but it is still declared (Annex G1).",
-      pt: "Cripto detida 365 dias ou mais: a mais-valia está isenta, mas declara-se na mesma (Anexo G1).",
+      en: "Crypto held for 365 days or more: the gain is exempt, but every sale is still declared (Annex G1, table 7). Crypto sold before 2023 wasn't taxed.",
+      pt: "Cripto detida 365 dias ou mais: a mais-valia está isenta, mas cada venda declara-se na mesma (Anexo G1, quadro 7). A cripto vendida antes de 2023 não era tributada.",
     },
     noteShares: {
-      en: "Shares and ETFs: gains are taxed at 28% (or added to income); dividends too, and tax withheld abroad may be credited.",
-      pt: "Ações e ETF: as mais-valias são tributadas a 28% (ou englobadas); os dividendos também, e o imposto retido no estrangeiro pode ser creditado.",
+      en: "Income from abroad (eToro, foreign exchanges) goes in Annex J: share and fund sales in table 9.2A, derivatives such as futures and CFDs in 9.2B, dividends in 8A with the tax withheld abroad, which is credited against the Portuguese tax.",
+      pt: "Os rendimentos do estrangeiro (eToro, corretoras estrangeiras) vão para o Anexo J: vendas de ações e fundos no quadro 9.2A, derivados como futuros e CFD no 9.2B, dividendos no 8A com o imposto retido no estrangeiro, que é deduzido ao imposto português.",
     },
     noteAdvice: {
-      en: "These are estimates from your record, not tax advice: talk to an accountant before you declare anything.",
-      pt: "São estimativas a partir do seu registo, não aconselhamento fiscal: fale com um contabilista antes de declarar.",
+      en: "Every line is an estimate from your record, not tax advice: an accountant confirms each one before you declare anything.",
+      pt: "Cada linha é uma estimativa a partir do seu registo, não aconselhamento fiscal: um contabilista confirma cada uma antes de declarar.",
+    },
+    noteLate: {
+      en: "Past years can still be declared, late, with an accountant's help. Nothing here is urgent.",
+      pt: "Os anos passados ainda podem ser declarados, fora de prazo, com a ajuda de um contabilista. Nada aqui é urgente.",
     },
     yearDescription: {
-      en: "Category G figures for {year}, from your record.",
-      pt: "Valores da categoria G em {year}, a partir do seu registo.",
+      en: "Declared from {from} to {until}, from your record.",
+      pt: "Declara-se de {from} a {until}, a partir do seu registo.",
     },
-    exemptGain: { en: "Exempt Crypto Gain (Annex G1)", pt: "Mais-Valia Cripto Isenta (Anexo G1)" },
-    taxableGain: { en: "Taxable Crypto Gain (Annex G)", pt: "Mais-Valia Cripto Tributável (Anexo G)" },
+    yearInProgress: {
+      en: "The year isn't over yet: declared from {from} to {until}.",
+      pt: "O ano ainda não acabou: declara-se de {from} a {until}.",
+    },
+    yearLate: {
+      en: "Its filing time ended on {until}; it can still be declared, late, with an accountant.",
+      pt: "O prazo terminou a {until}; ainda pode ser declarado, fora de prazo, com um contabilista.",
+    },
+    yearNothing: {
+      en: "Nothing from your record goes in this year's declaration.",
+      pt: "Nada do seu registo entra na declaração deste ano.",
+    },
+    exemptGain: { en: "Exempt Crypto Gain", pt: "Mais-Valia Cripto Isenta" },
+    taxableGain: { en: "Taxable Crypto Gain", pt: "Mais-Valia Cripto Tributável" },
     cryptoLoss: { en: "Crypto Loss", pt: "Menos-Valia Cripto" },
     cryptoSales: { en: "Crypto Sales", pt: "Vendas de Cripto" },
     shareGain: { en: "Share Gain", pt: "Mais-Valia em Ações" },
@@ -250,11 +305,28 @@ export const FINANCE_WORDS = {
     withheld: { en: "Tax Withheld", pt: "Imposto Retido" },
     shareSales: { en: "Share Sales", pt: "Vendas de Ações" },
     estimate: { en: "Estimate at 28%", pt: "Estimativa a 28%" },
-    undeclaredTitle: { en: "Not Declared Yet", pt: "Ainda Não Declarado" },
-    undeclaredNote: {
-      en: "Nothing urgent: go through these figures with an accountant, who confirms what to declare and how, late if need be.",
-      pt: "Nada urgente: reveja estes valores com um contabilista, que confirma o que declarar e como, mesmo que fora de prazo.",
-    },
+    caption: { en: "Declaration Lines for {year}", pt: "Linhas da Declaração de {year}" },
+    where: { en: "Where", pt: "Onde" },
+    what: { en: "What", pt: "O Quê" },
+    figures: { en: "Figures", pt: "Valores" },
+    sources: { en: "Sources", pt: "Fontes" },
+    waitingOn: { en: "Waiting On", pt: "À Espera De" },
+    annex: { en: "Annex {annex}", pt: "Anexo {annex}" },
+    table: { en: "Table {table}", pt: "Quadro {table}" },
+    field: { en: "Code {field}", pt: "Código {field}" },
+    annexToConfirm: { en: "Annex to Confirm", pt: "Anexo a Confirmar" },
+    tableToConfirm: { en: "Table to Confirm", pt: "Quadro a Confirmar" },
+    sourceCountry: { en: "Source Country {country}", pt: "País da Fonte {country}" },
+    counterpartCountry: { en: "Counterparty Country {country}", pt: "País da Contraparte {country}" },
+    countryCode: { en: "{code} ({name})", pt: "{code} ({name})" },
+    entries: { en: "{count} rows, one per sale", pt: "{count} linhas, uma por venda" },
+    noFigures: { en: "No figures: details only.", pt: "Sem valores: só dados." },
+    nothingWaiting: { en: "Nothing", pt: "Nada" },
+    confirm: { en: "Accountant to Confirm", pt: "A Confirmar Pelo Contabilista" },
+    copy: { en: "Copy", pt: "Copiar" },
+    copyFigure: { en: "Copy {figure}", pt: "Copiar {figure}" },
+    copied: { en: "Copied.", pt: "Copiado." },
+    lineLoading: { en: "Loading Lines…", pt: "A Carregar as Linhas…" },
     none: { en: "No tax years in the record yet.", pt: "Ainda não há anos fiscais no registo." },
   },
   questions: {

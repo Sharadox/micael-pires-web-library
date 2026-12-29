@@ -26,3 +26,11 @@
   color: var(--interface-text-soft, currentColor);
   text-align: start;
 }
+.place {
+  display: flex;
+  width: 100%;
+  scroll-margin-top: var(--interface-sticky-offset, 96px);
+  > * {
+    flex: 1;
+  }
+}

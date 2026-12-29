@@ -40,7 +40,7 @@ test("reads the item the agent wrote, checked against the contract", async () =>
   const folderId = await client(agent).folderCreate({ metadata: { name: "Finance" } });
   const itemId = await client(agent).itemCreate({ folderId, content: SAMPLE_FINANCE_SUMMARY });
   expect(await source.load()).toEqual({ state: "ready", summary: SAMPLE_FINANCE_SUMMARY });
-  await client(agent).itemWrite({ itemId, content: { ...SAMPLE_FINANCE_SUMMARY, version: 2 } });
+  await client(agent).itemWrite({ itemId, content: { ...SAMPLE_FINANCE_SUMMARY, version: 1 } });
   await expect(source.load()).rejects.toBeInstanceOf(FinanceSummaryError);
   await client(agent).itemDelete({ itemId });
   expect(await source.load()).toEqual({ state: "empty" });
