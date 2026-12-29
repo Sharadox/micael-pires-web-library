@@ -61,7 +61,7 @@ test("the first run makes the Finance folder, wrapped to the owner, with the sum
     platforms: 6,
     transactions: 79,
     taxYears: 6,
-    openQuestions: 2,
+    openQuestions: 3,
   });
   const [folder] = await ownerClient.folderList();
   expect(folder).toMatchObject({ metadata: { name: "Finance" }, invitation: false });
@@ -74,9 +74,13 @@ test("the first run makes the Finance folder, wrapped to the owner, with the sum
 test("later runs replace the item, never add one", async () => {
   const { lines, run, ownerClient } = await setUp();
   await run(JSON.stringify(SAMPLE_FINANCE_SUMMARY));
-  const changed = { ...SAMPLE_FINANCE_SUMMARY, recordUntil: "2026-12-27", openQuestions: [] };
+  const changed = {
+    ...SAMPLE_FINANCE_SUMMARY,
+    recordUntil: "2026-12-27",
+    openQuestions: SAMPLE_FINANCE_SUMMARY.openQuestions.filter((question) => question.identifier === "sol-origin"),
+  };
   expect(await run(JSON.stringify(changed))).toBe(0);
-  expect(JSON.parse(lines[1]!)).toMatchObject({ folder: "updated", openQuestions: 0 });
+  expect(JSON.parse(lines[1]!)).toMatchObject({ folder: "updated", openQuestions: 1 });
   const [folder] = await ownerClient.folderList();
   const { items } = await ownerClient.itemList({ folderId: folder!.id });
   expect(items).toHaveLength(1);

@@ -1,6 +1,7 @@
 import { Card } from "@sharadox/interface-web-library/card";
 import { Skeleton } from "@sharadox/interface-web-library/skeleton";
 import { centsOf } from "@sharadox/micael-pires-web-library/finance-decimal";
+import { openQuestionAnchor } from "@sharadox/micael-pires-web-library/finance-question-anchor";
 import { listOpenQuestions } from "@sharadox/micael-pires-web-library/finance-open-question";
 import { euroText, quantityText } from "@sharadox/micael-pires-web-library/finance-text";
 import { FINANCE_WORDS } from "@sharadox/micael-pires-web-library/finance-words";
@@ -12,7 +13,8 @@ const words = FINANCE_WORDS.questions;
 
 /**
  * The Open Questions: one card per thing the record can't settle alone (its title, what is known, and its date,
- * asset, quantity and amount when the record has them), dated ones newest first.
+ * asset, quantity and amount when the record has them), dated ones newest first, each at its own address
+ * (`openQuestionAnchor`) for the Taxes section's links.
  *
  * @example
  * <FinanceQuestionList locale="en" summary={summary} />
@@ -24,34 +26,36 @@ export function FinanceQuestionList({ locale, summary }: FinanceQuestionListProp
   return (
     <div className={styles.grid}>
       {questions.map((question) => (
-        <Card key={question.identifier} title={question.title} description={question.detail}>
-          <dl className={styles.terms}>
-            {question.date && (
-              <>
-                <dt>{words.date[locale]}</dt>
-                <dd>{dateText(question.date, locale, { day: "numeric", month: "short", year: "numeric" })}</dd>
-              </>
-            )}
-            {question.asset && (
-              <>
-                <dt>{words.asset[locale]}</dt>
-                <dd>{question.asset}</dd>
-              </>
-            )}
-            {question.quantity && (
-              <>
-                <dt>{words.quantity[locale]}</dt>
-                <dd>{quantityText(question.quantity, locale)}</dd>
-              </>
-            )}
-            {question.amountEur && (
-              <>
-                <dt>{words.amount[locale]}</dt>
-                <dd>{euroText(centsOf(question.amountEur), locale)}</dd>
-              </>
-            )}
-          </dl>
-        </Card>
+        <div key={question.identifier} id={openQuestionAnchor(question.identifier)} className={styles.place}>
+          <Card title={question.title} description={question.detail}>
+            <dl className={styles.terms}>
+              {question.date && (
+                <>
+                  <dt>{words.date[locale]}</dt>
+                  <dd>{dateText(question.date, locale, { day: "numeric", month: "short", year: "numeric" })}</dd>
+                </>
+              )}
+              {question.asset && (
+                <>
+                  <dt>{words.asset[locale]}</dt>
+                  <dd>{question.asset}</dd>
+                </>
+              )}
+              {question.quantity && (
+                <>
+                  <dt>{words.quantity[locale]}</dt>
+                  <dd>{quantityText(question.quantity, locale)}</dd>
+                </>
+              )}
+              {question.amountEur && (
+                <>
+                  <dt>{words.amount[locale]}</dt>
+                  <dd>{euroText(centsOf(question.amountEur), locale)}</dd>
+                </>
+              )}
+            </dl>
+          </Card>
+        </div>
       ))}
     </div>
   );

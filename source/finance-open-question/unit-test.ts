@@ -4,6 +4,7 @@ import { SAMPLE_FINANCE_SUMMARY } from "@sharadox/micael-pires-web-library/finan
 
 test("dated questions first, newest first, then the undated by title", () => {
   expect(listOpenQuestions(SAMPLE_FINANCE_SUMMARY).map((question) => question.identifier)).toEqual([
+    "sol-origin",
     "usdt-flow",
     "older-wallet",
   ]);
