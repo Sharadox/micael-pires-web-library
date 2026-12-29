@@ -4,7 +4,10 @@ import { DataTable } from "@sharadox/interface-web-library/data-table";
 import type { DataTableColumn } from "@sharadox/interface-web-library/data-table/type";
 import { StatusBadge } from "@sharadox/interface-web-library/status-badge";
 import { centsOf } from "@sharadox/micael-pires-web-library/finance-decimal";
+import { declarationLineText } from "@sharadox/micael-pires-web-library/finance-declaration-text";
+import { openQuestionText } from "@sharadox/micael-pires-web-library/finance-open-question-text";
 import { openQuestionAnchor } from "@sharadox/micael-pires-web-library/finance-question-anchor";
+import { sourceDocumentText } from "@sharadox/micael-pires-web-library/finance-source-document-text";
 import { euroText } from "@sharadox/micael-pires-web-library/finance-text";
 import {
   COUNTRY_WORDS,
@@ -35,13 +38,16 @@ const countryText = (code: string, locale: HealthLocale) => {
  * One year's declaration lines as a table (cards on a phone): where each goes on the Modelo 3 (annex, table, code,
  * countries; "to confirm" where the record can't say), what it is, with its "Accountant to Confirm" badge, the
  * figures to type in, each with a copy button giving it as the Portal das Finanças takes it ("185,20"), the documents
- * behind them, and the open questions it waits on, each a link to its card.
+ * behind them, and the open questions it waits on, each a link to its card. Every sentence and name is written in the
+ * page's language from the line's data (`declarationLineText`, `sourceDocumentText`, `openQuestionText`).
  *
  * @example
  * <FinanceDeclarationTable locale="en" year={year} openQuestions={summary.openQuestions} />
  */
 export function FinanceDeclarationTable({ locale, year, openQuestions }: FinanceDeclarationTableProperties) {
-  const titles = new Map(openQuestions.map((question) => [question.identifier, question.title]));
+  const titles = new Map(
+    openQuestions.map((question) => [question.identifier, openQuestionText(question, locale).title]),
+  );
   const columns: DataTableColumn<FinanceDeclarationLine>[] = [
     {
       key: "where",
@@ -77,7 +83,7 @@ export function FinanceDeclarationTable({ locale, year, openQuestions }: Finance
       cell: (line) => (
         <span className={styles.stack}>
           <strong>{DECLARATION_KIND_WORDS[line.kind][locale]}</strong>
-          <span>{line.description}</span>
+          <span>{declarationLineText(line, locale)}</span>
           {line.entries && line.entries > 1 && (
             <span className={styles.soft}>{fillWords(words.entries[locale], { count: line.entries })}</span>
           )}
@@ -120,9 +126,10 @@ export function FinanceDeclarationTable({ locale, year, openQuestions }: Finance
       wrap: true,
       cell: (line) => (
         <span className={styles.stack}>
-          {line.sourceDocuments.map((document) => (
-            <span key={document}>{document}</span>
-          ))}
+          {line.sourceDocuments.map((document) => {
+            const name = sourceDocumentText(document, locale);
+            return <span key={name}>{name}</span>;
+          })}
         </span>
       ),
     },

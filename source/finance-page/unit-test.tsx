@@ -36,7 +36,7 @@ test("the sample: every section with its sentence and a Sample Data badge, value
   expect(screen.getAllByRole("table", { name: "Holdings" }).length).toBeGreaterThan(0);
   expect(screen.getByText("79 transactions")).toBeTruthy();
   expect(screen.getByRole("heading", { name: "2023" })).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "An Unknown USDT Flow" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "USDT Sent to a Place Not in the Record" })).toBeTruthy();
 });
 
 test("the owner's figures carry the End-to-End Encrypted badge; while on their way, every card shows", async () => {

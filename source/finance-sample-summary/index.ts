@@ -1,4 +1,5 @@
 import type {
+  FinanceDeclarationLine,
   FinanceTransaction,
   FinanceTransactionKind,
   FinanceSummary,
@@ -91,10 +92,31 @@ const transactions: FinanceTransaction[] = [...ROWS, ...REWARDS].map(
   }),
 );
 
+/** The made-up foreign accounts and the year each was first used: open ever since. */
+const FOREIGN_ACCOUNTS: readonly [string, number][] = [
+  ["binance", 2021],
+  ["etoro", 2022],
+  ["kraken", 2021],
+];
+
+/** A year's Annex J, table 11 lines: one per foreign account open at some point that year. */
+const foreignAccounts = (year: number): FinanceDeclarationLine[] =>
+  FOREIGN_ACCOUNTS.filter(([, from]) => from <= year).map(([place]) => ({
+    identifier: `foreign-account-${place}`,
+    kind: "foreign-account",
+    place,
+    annex: "J",
+    table: "11",
+    figures: [],
+    sourceDocuments: [{ kind: "account-statement", place, year }],
+    blockedBy: [],
+    confirm: true,
+  }));
+
 /**
  * A made-up FinanceSummary for development and tests: a few crypto holdings across an exchange, a hardware wallet
  * and software wallets, two ETFs and a stock, five years of transactions, tax years with their declaration lines (one
- * blocked by an open question), and three open questions. None of it is the owner's: the interface labels it "Sample Data".
+ * blocked by an open question; every year has its foreign accounts' lines), and three open questions. None of it is the owner's: the interface labels it "Sample Data".
  *
  * @example
  * SAMPLE_FINANCE_SUMMARY.holdings.length; // 8
@@ -223,15 +245,15 @@ export const SAMPLE_FINANCE_SUMMARY: FinanceSummary = {
       year: 2021,
       crypto: { exemptGainEur: "0", taxableGainEur: "0", lossEur: "0", sales: 0 },
       stocks: { gainEur: "0", lossEur: "0", dividendsEur: "0", withheldTaxEur: "0", sales: 0 },
-      status: "nothing-to-declare",
-      declaration: [],
+      status: "ready",
+      declaration: foreignAccounts(2021),
     },
     {
       year: 2022,
       crypto: { exemptGainEur: "0", taxableGainEur: "0", lossEur: "210.30", sales: 2 },
       stocks: { gainEur: "0", lossEur: "0", dividendsEur: "0", withheldTaxEur: "0", sales: 0 },
-      status: "nothing-to-declare",
-      declaration: [],
+      status: "ready",
+      declaration: foreignAccounts(2022),
     },
     {
       year: 2023,
@@ -242,22 +264,22 @@ export const SAMPLE_FINANCE_SUMMARY: FinanceSummary = {
         {
           identifier: "crypto-held-short-binance",
           kind: "crypto-held-short",
+          place: "binance",
           annex: "J",
           table: "9.4A",
-          description:
-            "Crypto sold on Binance less than 365 days after it was bought: one row per sale. Binance's country decides the counterparty's code.",
           figures: [
             { kind: "realization", amountEur: "185.20" },
             { kind: "acquisition", amountEur: "0" },
             { kind: "expenses", amountEur: "0.19" },
           ],
           sourceDocuments: [
-            "Binance transaction history export 2023",
-            "The record's crypto tax report 2023 (record/report/tax-2023.md, one row per sale)",
+            { kind: "transaction-history", place: "binance", year: 2023 },
+            { kind: "tax-report", year: 2023 },
           ],
           blockedBy: ["sol-origin"],
           confirm: true,
         },
+        ...foreignAccounts(2023),
       ],
     },
     {
@@ -269,19 +291,18 @@ export const SAMPLE_FINANCE_SUMMARY: FinanceSummary = {
         {
           identifier: "crypto-held-long-kraken",
           kind: "crypto-held-long",
+          place: "kraken",
           annex: "G1",
           table: "7",
           counterpartCountry: "372",
-          description:
-            "Crypto held 365 days or more before it was sold on Kraken: not taxed, still declared, one row per sale (lines 701, 702…).",
           figures: [
             { kind: "realization", amountEur: "5.10" },
             { kind: "acquisition", amountEur: "21.10" },
             { kind: "expenses", amountEur: "0.05" },
           ],
           sourceDocuments: [
-            "Kraken ledger 2024",
-            "The record's crypto tax report 2024 (record/report/tax-2024.md, one row per sale)",
+            { kind: "ledger", place: "kraken", year: 2024 },
+            { kind: "tax-report", year: 2024 },
           ],
           blockedBy: [],
           confirm: true,
@@ -289,32 +310,20 @@ export const SAMPLE_FINANCE_SUMMARY: FinanceSummary = {
         {
           identifier: "dividend-840",
           kind: "dividend",
+          place: "etoro",
           annex: "J",
           table: "8A",
           field: "E11",
           sourceCountry: "840",
-          description:
-            "Dividends paid through eToro by United States funds, before the tax withheld there, which is credited up to the treaty's 15% and never above the Portuguese tax.",
           figures: [
             { kind: "gross-income", amountEur: "21.16" },
             { kind: "foreign-tax", amountEur: "2.76" },
           ],
-          sourceDocuments: ["eToro account statement 2024"],
+          sourceDocuments: [{ kind: "account-statement", place: "etoro", year: 2024 }],
           blockedBy: [],
           confirm: true,
         },
-        {
-          identifier: "foreign-account-etoro",
-          kind: "foreign-account",
-          annex: "J",
-          table: "11",
-          description:
-            "The eToro account, a securities account abroad: its identifier is on eToro's account statement.",
-          figures: [],
-          sourceDocuments: ["eToro account statement 2024"],
-          blockedBy: [],
-          confirm: true,
-        },
+        ...foreignAccounts(2024),
       ],
     },
     {
@@ -326,55 +335,43 @@ export const SAMPLE_FINANCE_SUMMARY: FinanceSummary = {
         {
           identifier: "derivative-result-kraken",
           kind: "derivative-result",
+          place: "kraken",
+          subject: "futures",
           annex: "J",
           table: "9.2B",
           field: "G30",
           counterpartCountry: "372",
-          description: "The year's futures result on Kraken: derivatives, declared as the year's net result.",
           figures: [{ kind: "net-income", amountEur: "-48.60" }],
-          sourceDocuments: ["Kraken ledger 2025"],
+          sourceDocuments: [{ kind: "ledger", place: "kraken", year: 2025 }],
           blockedBy: [],
           confirm: true,
         },
         {
           identifier: "dividend-840",
           kind: "dividend",
+          place: "etoro",
           annex: "J",
           table: "8A",
           field: "E11",
           sourceCountry: "840",
-          description:
-            "Dividends paid through eToro by United States funds, before the tax withheld there, which is credited up to the treaty's 15% and never above the Portuguese tax.",
           figures: [
             { kind: "gross-income", amountEur: "25.42" },
             { kind: "foreign-tax", amountEur: "3.32" },
           ],
-          sourceDocuments: ["eToro account statement 2025"],
+          sourceDocuments: [{ kind: "account-statement", place: "etoro", year: 2025 }],
           blockedBy: [],
           confirm: true,
         },
         {
           identifier: "crypto-income-staking",
           kind: "crypto-income",
-          description:
-            "Staking rewards received in crypto, valued on the day they arrived. Where they go is still to confirm.",
+          subject: "staking",
           figures: [{ kind: "gross-income", amountEur: "113.70" }],
-          sourceDocuments: ["Wallet history from the public blockchains 2025"],
+          sourceDocuments: [{ kind: "blockchain-history", year: 2025 }],
           blockedBy: [],
           confirm: true,
         },
-        {
-          identifier: "foreign-account-etoro",
-          kind: "foreign-account",
-          annex: "J",
-          table: "11",
-          description:
-            "The eToro account, a securities account abroad: its identifier is on eToro's account statement.",
-          figures: [],
-          sourceDocuments: ["eToro account statement 2025"],
-          blockedBy: [],
-          confirm: true,
-        },
+        ...foreignAccounts(2025),
       ],
     },
     {
@@ -382,27 +379,14 @@ export const SAMPLE_FINANCE_SUMMARY: FinanceSummary = {
       crypto: { exemptGainEur: "0", taxableGainEur: "0", lossEur: "0", sales: 0 },
       stocks: { gainEur: "0", lossEur: "0", dividendsEur: "0", withheldTaxEur: "0", sales: 0 },
       status: "ready",
-      declaration: [
-        {
-          identifier: "foreign-account-etoro",
-          kind: "foreign-account",
-          annex: "J",
-          table: "11",
-          description:
-            "The eToro account, a securities account abroad: its identifier is on eToro's account statement.",
-          figures: [],
-          sourceDocuments: ["eToro account statement 2026"],
-          blockedBy: [],
-          confirm: true,
-        },
-      ],
+      declaration: foreignAccounts(2026),
     },
   ],
   openQuestions: [
     {
       identifier: "usdt-flow",
-      title: "An Unknown USDT Flow",
-      detail: "About 420 USDT left an exchange in March 2022, and the record doesn't show where they went.",
+      kind: "unknown-destination",
+      place: "binance",
       date: "2022-03-14",
       asset: "USDT",
       quantity: "420",
@@ -410,19 +394,12 @@ export const SAMPLE_FINANCE_SUMMARY: FinanceSummary = {
     },
     {
       identifier: "sol-origin",
-      title: "SOL From a Place Not in the Record",
-      detail:
-        "About 9 SOL arrived at an exchange in 2022 from a place the record doesn't have yet, so its cost isn't known.",
+      kind: "unknown-origin",
+      place: "kraken",
       date: "2022-11-09",
       asset: "SOL",
       quantity: "9",
     },
-    {
-      identifier: "older-wallet",
-      title: "A Wallet Not in the Record",
-      detail: "An older software wallet received a small transfer, and its balance today isn't known.",
-      asset: "ETH",
-      quantity: "0.05",
-    },
+    { identifier: "etoro-open-position-value", kind: "open-position-value", place: "etoro" },
   ],
 };

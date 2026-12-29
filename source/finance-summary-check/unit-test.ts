@@ -90,8 +90,32 @@ test("every field is checked, and the refusal names its path", () => {
       "$.taxYears[2].declaration[0].sourceCountry: not a country code",
     ],
     [
-      (summary) => (summary.taxYears[2].declaration[0].description = " "),
-      "$.taxYears[2].declaration[0].description: not a text",
+      (summary) => (summary.taxYears[2].declaration[0].description = "Crypto sold on Binance."),
+      "$.taxYears[2].declaration[0].description: not a field of its type",
+    ],
+    [
+      (summary) => delete summary.taxYears[2].declaration[0].place,
+      "$.taxYears[2].declaration[0].place: missing for its kind",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].place = "Binance"),
+      "$.taxYears[2].declaration[0].place: not an identifier",
+    ],
+    [
+      (summary) => (summary.taxYears[4].declaration[2].place = "kraken"),
+      "$.taxYears[4].declaration[2].place: not for its kind",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].subject = "shares"),
+      "$.taxYears[2].declaration[0].subject: not for its kind",
+    ],
+    [
+      (summary) => (summary.taxYears[4].declaration[0].subject = "shares"),
+      "$.taxYears[4].declaration[0].subject: not one of futures, contracts-for-difference, contract-for-difference-payments",
+    ],
+    [
+      (summary) => delete summary.taxYears[4].declaration[2].subject,
+      "$.taxYears[4].declaration[2].subject: missing for its kind",
     ],
     [
       (summary) => (summary.taxYears[2].declaration[0].figures[0].kind = "profit"),
@@ -116,8 +140,28 @@ test("every field is checked, and the refusal names its path", () => {
       "$.taxYears[2].declaration[0].sourceDocuments: no document",
     ],
     [
-      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments[0] = ""),
-      "$.taxYears[2].declaration[0].sourceDocuments[0]: not a text",
+      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments[0] = "Binance transaction history export 2023"),
+      "$.taxYears[2].declaration[0].sourceDocuments[0]: not an object",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments[0].kind = "receipt"),
+      "$.taxYears[2].declaration[0].sourceDocuments[0].kind: not one of ledger, ledger-export, transaction-history, account-statement, blockchain-history, manual-entries, tax-report",
+    ],
+    [
+      (summary) => delete summary.taxYears[2].declaration[0].sourceDocuments[0].place,
+      "$.taxYears[2].declaration[0].sourceDocuments[0].place: missing for its kind",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments[1].place = "binance"),
+      "$.taxYears[2].declaration[0].sourceDocuments[1].place: not for its kind",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments[0].year = "2023"),
+      "$.taxYears[2].declaration[0].sourceDocuments[0].year: not a year",
+    ],
+    [
+      (summary) => (summary.taxYears[2].declaration[0].sourceDocuments[0].name = "History"),
+      "$.taxYears[2].declaration[0].sourceDocuments[0].name: not a field of its type",
     ],
     [
       (summary) => (summary.taxYears[2].declaration[0].blockedBy = ["no-such-question"]),
@@ -133,19 +177,37 @@ test("every field is checked, and the refusal names its path", () => {
     ],
     [
       (summary) => summary.taxYears[2].declaration.push(structuredClone(summary.taxYears[2].declaration[0])),
-      "$.taxYears[2].declaration[1].identifier: not unique in its year",
+      "$.taxYears[2].declaration[4].identifier: not unique in its year",
     ],
     [(summary) => (summary.taxYears[2].status = "ready"), "$.taxYears[2].status: not what its lines give (blocked)"],
     [
-      (summary) => (summary.taxYears[0].status = "ready"),
+      (summary) => (summary.taxYears[0].declaration = []),
       "$.taxYears[0].status: not what its lines give (nothing-to-declare)",
     ],
     [(summary) => (summary.taxYears[3].status = "blocked"), "$.taxYears[3].status: not what its lines give (ready)"],
     [(summary) => (summary.openQuestions[0].date = "March"), "$.openQuestions[0].date: not a date"],
     [
-      (summary) => (summary.openQuestions[2].identifier = "Older Wallet"),
+      (summary) => (summary.openQuestions[2].identifier = "Open Positions"),
       "$.openQuestions[2].identifier: not an identifier",
     ],
+    [
+      (summary) => (summary.openQuestions[0].kind = "gift"),
+      "$.openQuestions[0].kind: not one of unknown-origin, unknown-destination, price-unknown, open-position-value",
+    ],
+    [
+      (summary) => (summary.openQuestions[0].title = "An Unknown USDT Flow"),
+      "$.openQuestions[0].title: not a field of its type",
+    ],
+    [(summary) => delete summary.openQuestions[1].place, "$.openQuestions[1].place: missing for its kind"],
+    [(summary) => (summary.openQuestions[1].place = "Kraken"), "$.openQuestions[1].place: not an identifier"],
+    [(summary) => delete summary.openQuestions[1].asset, "$.openQuestions[1].asset: missing for its kind"],
+    [(summary) => (summary.openQuestions[2].asset = "ETH"), "$.openQuestions[2].asset: not for its kind"],
+    [
+      (summary) => (summary.openQuestions[0].channel = "card"),
+      "$.openQuestions[0].channel: not one of pay, merchant-pay",
+    ],
+    [(summary) => (summary.openQuestions[1].channel = "merchant-pay"), "$.openQuestions[1].channel: not one of pay"],
+    [(summary) => (summary.openQuestions[2].channel = "pay"), "$.openQuestions[2].channel: not for its kind"],
   ];
   for (const [change, message] of cases) {
     const summary = copy();
@@ -157,11 +219,9 @@ test("every field is checked, and the refusal names its path", () => {
 test("anything that looks like an address, a key or an account number is refused, naming only its path", () => {
   const address = `0x${"ab".repeat(20)}`;
   const summary = copy();
-  summary.openQuestions[0].detail = `Sent to ${address} in 2022.`;
+  summary.openQuestions[0].asset = `Sent to ${address} in 2022.`;
   const message = refusal(summary);
-  expect(message).toBe(
-    "$.openQuestions[0].detail: looks like an address, a key, an account number or a transaction id",
-  );
+  expect(message).toBe("$.openQuestions[0].asset: looks like an address, a key, an account number or a transaction id");
   expect(message).not.toContain(address);
   const extra = copy();
   extra.note = `bc1q${"x".repeat(38)}`;

@@ -2,6 +2,9 @@ import type {
   FinanceAssetKind,
   FinanceDeclarationFigureKind,
   FinanceDeclarationKind,
+  FinanceDeclarationSubject,
+  FinanceOpenQuestionKind,
+  FinanceSourceDocumentKind,
   FinanceTaxYearStatus,
   FinancePlace,
   FinanceTransactionKind,
@@ -40,6 +43,141 @@ export const TRANSACTION_KIND_WORDS: NameWords<FinanceTransactionKind> = {
   interest: { en: "Interest", pt: "Juros" },
   dividend: { en: "Dividend", pt: "Dividendo" },
   "futures-result": { en: "Futures Result", pt: "Resultado de Futuros" },
+};
+
+/**
+ * The sentence saying what a declaration line is, for the kinds without a subject, `{place}` its platform's name.
+ * (The kinds with one take `DECLARATION_SUBJECT_WORDS`.)
+ */
+export const DECLARATION_LINE_WORDS: NameWords<
+  Exclude<FinanceDeclarationKind, "security-sale" | "derivative-result" | "crypto-income">
+> = {
+  "crypto-held-long": {
+    en: "Crypto sold on {place} after holding it 365 days or more: not taxed, but declared, one row per sale (rows 701, 702…) with its dates and values.",
+    pt: "Cripto vendida na {place} depois de detida 365 dias ou mais: não é tributada, mas declara-se, uma linha por venda (linhas 701, 702…) com as datas e os valores.",
+  },
+  "crypto-held-short": {
+    en: "Crypto sold on {place} less than 365 days after buying it: the year's balance is taxed at 28%, or added to your other income if you choose it in table 9.4B. The platform's country decides the annex (a Portuguese platform's sales go in Annex G, table 18A).",
+    pt: "Cripto vendida na {place} menos de 365 dias depois da compra: o saldo do ano é tributado a 28%, ou englobado nos outros rendimentos se o escolher no quadro 9.4B. O país da plataforma decide o anexo (as vendas numa plataforma portuguesa vão para o Anexo G, quadro 18A).",
+  },
+  dividend: {
+    en: "Dividends paid through {place}, before the tax withheld abroad: taxed at 28% (or added to your other income in table 8B), the foreign tax credited up to the treaty's rate (15% for the United States) and never above the Portuguese tax.",
+    pt: "Dividendos pagos através da {place}, antes do imposto retido no estrangeiro: tributados a 28% (ou englobados nos outros rendimentos no quadro 8B), com o imposto estrangeiro deduzido até à taxa da convenção (15% para os Estados Unidos) e nunca acima do imposto português.",
+  },
+  "crypto-disposal-unknown": {
+    en: "Crypto left for a place not in the record this year: if it was a payment or a gift, it may be a disposal to declare; if it went to a wallet of yours, there is nothing to declare.",
+    pt: "Saiu cripto para um local fora do registo este ano: se foi um pagamento ou uma oferta, pode ser uma alienação a declarar; se foi para uma carteira sua, não há nada a declarar.",
+  },
+  "foreign-account": {
+    en: "Your {place} account, an account abroad: report it with its identifier from {place}'s statement (never written here).",
+    pt: "A sua conta na {place}, uma conta no estrangeiro: declare-a com o identificador que consta do extrato da {place} (nunca escrito aqui).",
+  },
+};
+
+/** The sentence saying what a declaration line is, for the kinds with a subject, `{place}` its platform's name. */
+export const DECLARATION_SUBJECT_WORDS: NameWords<FinanceDeclarationSubject> = {
+  shares: {
+    en: "Shares sold through {place}: one row per sale, taxed at 28% on the year's balance or added to your other income (table 9.2C). The source country of each row is to confirm.",
+    pt: "Ações vendidas através da {place}: uma linha por venda, tributadas a 28% sobre o saldo do ano ou englobadas nos outros rendimentos (quadro 9.2C). O país da fonte de cada linha está por confirmar.",
+  },
+  funds: {
+    en: "ETFs (fund units) sold through {place}: one row per sale, taxed at 28% on the year's balance or added to your other income (table 9.2C). The source country of each row is to confirm.",
+    pt: "Unidades de participação em fundos (ETF) vendidas através da {place}: uma linha por venda, tributadas a 28% sobre o saldo do ano ou englobadas nos outros rendimentos (quadro 9.2C). O país da fonte de cada linha está por confirmar.",
+  },
+  futures: {
+    en: "Futures results on {place} this year: derivatives, declared as the year's net income. The Tax Authority's ruling on crypto futures says they are taxed only once converted into money.",
+    pt: "Resultados de futuros na {place} este ano: derivados, declarados como o rendimento líquido do ano. A informação vinculativa da Autoridade Tributária sobre futuros de cripto diz que só são tributados quando convertidos em dinheiro.",
+  },
+  "contracts-for-difference": {
+    en: "CFDs and leveraged or short positions on {place} closed this year: derivatives, declared as the year's net income.",
+    pt: "CFD e posições alavancadas ou a descoberto na {place} fechadas este ano: derivados, declarados como o rendimento líquido do ano.",
+  },
+  "contract-for-difference-payments": {
+    en: "{place}'s payments on CFD positions (the dividends of what a CFD follows): not dividends of shares you hold, so their table is to confirm.",
+    pt: "Pagamentos da {place} sobre posições em CFD (os dividendos do que o CFD segue): não são dividendos de ações que detém, por isso o quadro está por confirmar.",
+  },
+  interest: {
+    en: "Interest, vouchers and cashback paid in crypto by an exchange: income whose category and moment of tax (when received, or only once converted into money) are to confirm.",
+    pt: "Juros, vouchers e cashback pagos em cripto por uma corretora: rendimentos cuja categoria e momento de tributação (quando recebidos, ou só quando convertidos em dinheiro) estão por confirmar.",
+  },
+  staking: {
+    en: "Staking rewards received in crypto, valued on the day: income whose category and moment of tax (when received, or only once converted into money) are to confirm.",
+    pt: "Recompensas de staking recebidas em cripto, avaliadas no dia: rendimentos cuja categoria e momento de tributação (quando recebidos, ou só quando convertidos em dinheiro) estão por confirmar.",
+  },
+};
+
+/** The name of each kind of source document, `{place}` its platform's name and `{year}` its year. */
+export const SOURCE_DOCUMENT_WORDS: NameWords<FinanceSourceDocumentKind> = {
+  ledger: { en: "{place} ledger {year}", pt: "Histórico de movimentos da {place} de {year}" },
+  "ledger-export": {
+    en: "{place} ledger export {year}",
+    pt: "Exportação do histórico de movimentos da {place} de {year}",
+  },
+  "transaction-history": {
+    en: "{place} transaction history export {year}",
+    pt: "Exportação do histórico de transações da {place} de {year}",
+  },
+  "account-statement": { en: "{place} account statement {year}", pt: "Extrato de conta da {place} de {year}" },
+  "blockchain-history": {
+    en: "Wallet history from the public blockchains {year}",
+    pt: "Histórico das carteiras nas blockchains públicas de {year}",
+  },
+  "manual-entries": {
+    en: "The record's manual entries {year}, with their receipts",
+    pt: "Entradas manuais do registo de {year}, com os comprovativos",
+  },
+  "tax-report": {
+    en: "The record's crypto tax report {year} (record/report/tax-{year}.md, one row per sale)",
+    pt: "Relatório fiscal de cripto do registo de {year} (record/report/tax-{year}.md, uma linha por venda)",
+  },
+};
+
+/** Each kind of open question's title, `{asset}` its asset and `{place}` its place's name. */
+export const OPEN_QUESTION_TITLE_WORDS: NameWords<FinanceOpenQuestionKind> = {
+  "unknown-origin": { en: "{asset} From a Place Not in the Record", pt: "{asset} Vindo de um Local Fora do Registo" },
+  "unknown-destination": {
+    en: "{asset} Sent to a Place Not in the Record",
+    pt: "{asset} Enviado Para um Local Fora do Registo",
+  },
+  "price-unknown": { en: "No Price Source for {asset}", pt: "Sem Fonte de Preço Para {asset}" },
+  "open-position-value": {
+    en: "{place}'s Open Positions Have No Value Today",
+    pt: "Posições Abertas na {place} Sem Valor Hoje",
+  },
+};
+
+/** Each kind of open question's detail, by its kind and channel (`unknown-destination-merchant-pay`). */
+export const OPEN_QUESTION_DETAIL_WORDS: NameWords<
+  FinanceOpenQuestionKind | `${"unknown-origin" | "unknown-destination"}-pay` | "unknown-destination-merchant-pay"
+> = {
+  "unknown-origin": {
+    en: "{asset} arrived at {place} from a place the record doesn't have yet. Its purchase (cost and date) isn't in the record, so it counts as bought for nothing that day: say where it came from.",
+    pt: "{asset} chegou à {place} de um local que o registo ainda não tem. A compra (custo e data) não está no registo, por isso conta como comprado a custo zero nesse dia: diga de onde veio.",
+  },
+  "unknown-origin-pay": {
+    en: "{asset} received through {place} Pay from someone or a place not in the record. Its cost and date aren't in the record, so it counts as bought for nothing that day: say where it came from.",
+    pt: "{asset} recebido através do {place} Pay de alguém ou de um local fora do registo. O custo e a data não estão no registo, por isso conta como comprado a custo zero nesse dia: diga de onde veio.",
+  },
+  "unknown-destination": {
+    en: "{asset} left {place} for a place not in the record (a payment, someone else, or a wallet of yours the record doesn't have yet): say where it went.",
+    pt: "{asset} saiu da {place} para um local fora do registo (um pagamento, outra pessoa ou uma carteira sua que o registo ainda não tem): diga para onde foi.",
+  },
+  "unknown-destination-pay": {
+    en: "{asset} sent through {place} Pay to someone or a place not in the record: say who or where.",
+    pt: "{asset} enviado através do {place} Pay para alguém ou um local fora do registo: diga a quem ou para onde.",
+  },
+  "unknown-destination-merchant-pay": {
+    en: "{asset} paid to a merchant with {place} Pay: say what it paid for.",
+    pt: "{asset} pago a um comerciante com o {place} Pay: diga o que pagou.",
+  },
+  "price-unknown": {
+    en: "CoinGecko doesn't list {asset}, so the Finance area shows the record's last price for it. Say whether it is worth anything today.",
+    pt: "A CoinGecko não lista {asset}, por isso a área de Finanças mostra o último preço do registo. Diga se ainda vale alguma coisa hoje.",
+  },
+  "open-position-value": {
+    en: "{place}'s account statement gives what each open position cost, not what it is worth: the Finance area shows the opening price until a newer statement or a price source is added.",
+    pt: "O extrato da {place} dá o custo de cada posição aberta, não o seu valor: a área de Finanças mostra o preço de abertura até se juntar um extrato mais recente ou uma fonte de preço.",
+  },
 };
 
 /** The names of a tax year's states. */
