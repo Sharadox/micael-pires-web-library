@@ -64,7 +64,7 @@
     "*.{json,md,yml,yaml,scss}": "prettier --write"
   },
   "dependencies": {
-    "@sharadox/account-web-library": "0.46.0-encryption-unlock-origin.467",
+    "@sharadox/account-web-library": "0.47.0-development.472",
     "@sharadox/encrypted-folder-web-library": "^0.8.0",
     "@sharadox/end-to-end-encryption-web-library": "0.6.0",
     "@sharadox/icon-web-library": "0.10.0-development.99",
@@ -74,7 +74,7 @@
     "@sharadox/money-web-library": "^0.1.12",
     "@sharadox/nutrition-web-library": "0.1.0-development.0",
     "@sharadox/scroll-web-library": "^0.7.4",
-    "@sharadox/sharadox-web-library": "0.67.2-encryption-unlock-origin.366",
+    "@sharadox/sharadox-web-library": "0.67.2-development.368",
     "@sharadox/training-web-library": "0.1.0-development.0",
     "@sharadox/web-library": "^0.12.1"
   },

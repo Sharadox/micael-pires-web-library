@@ -4,7 +4,7 @@ What changed in each version of `@sharadox/micael-pires-web-library`, newest fir
 
 ## 0.6.0
 
-Frame takes storage (the site's session cookies, listed in the cookie panel through PageFrame); finance-import always hands the agent's keys from END_TO_END_ENCRYPTION_PRIVATE_KEY to readAgentKeys (a test proves no key file is ever read; end-to-end-encryption-web-library stays 0.6.0, the one copy account-web-library uses); the declaration's JSDoc says Communications go in it alone; account-web-library pinned to 0.46.0-encryption-unlock-origin.467 and sharadox-web-library to 0.67.2-encryption-unlock-origin.366.
+Frame takes storage (the site's session cookies, listed in the cookie panel through PageFrame); finance-import always hands the agent's keys from END_TO_END_ENCRYPTION_PRIVATE_KEY to readAgentKeys (a test proves no key file is ever read; end-to-end-encryption-web-library stays 0.6.0, the one copy account-web-library uses); the declaration's JSDoc says Communications go in it alone; account-web-library pinned to 0.47.0-development.472 and sharadox-web-library to 0.67.2-development.368.
 
 ## 0.5.0
 
