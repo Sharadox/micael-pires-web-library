@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/micael-pires-web-library`, newest first.
 
+## 0.6.1
+
+icon-web-library moved from the 0.10.0-development.99 build to the release ^0.10.0, the range the other Sharadox libraries use.
+
 ## 0.6.0
 
 Frame takes storage (the site's session cookies, listed in the cookie panel through PageFrame); finance-import always hands the agent's keys from END_TO_END_ENCRYPTION_PRIVATE_KEY to readAgentKeys (a test proves no key file is ever read; end-to-end-encryption-web-library stays 0.6.0, the one copy account-web-library uses); the declaration's JSDoc says Communications go in it alone; account-web-library pinned to 0.47.0-development.472 and sharadox-web-library to 0.67.2-development.368.

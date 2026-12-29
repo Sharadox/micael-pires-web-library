@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/micael-pires-web-library",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Micael Pires's sites and applications: the shared frame, and the content of application.micaelpires.com (the owner's training and nutrition plan).",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -67,7 +67,7 @@
     "@sharadox/account-web-library": "0.47.0-development.472",
     "@sharadox/encrypted-folder-web-library": "^0.8.0",
     "@sharadox/end-to-end-encryption-web-library": "0.6.0",
-    "@sharadox/icon-web-library": "0.10.0-development.99",
+    "@sharadox/icon-web-library": "^0.10.0",
     "@sharadox/interface-web-library": "0.7.4",
     "@sharadox/internationalization-web-library": "^0.5.2",
     "@sharadox/micael-pires-brand-web-library": "^0.2.0",
