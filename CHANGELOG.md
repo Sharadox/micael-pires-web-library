@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/micael-pires-web-library`, newest first.
 
+## 0.4.0
+
+Taxes and Open Questions speak the page's language: the export sends data only (a line's place and subject, source documents as kind, place and year, open questions as kind, place, channel and asset) and the library writes every sentence and name in English and European Portuguese; checkFinanceSummary refuses unknown source kinds and leftover sentences. Every year a foreign account was open has its Annex J, table 11 line (the sample too). FinanceSummary stays version 2.
+
 ## 0.3.0
 
 Taxes is a declaration helper: each tax year (FinanceSummary version 2) has a status (Ready to Declare, Waiting on Questions, Nothing to Declare) and its IRS Modelo 3 lines (annex, quadro, code, Table X countries, figures with copy buttons in the Portal's format, source documents, blockers linking to Open Questions, accountant to confirm), its filing window, and a calm note that past years can still be declared late; replaces declared and undeclared.

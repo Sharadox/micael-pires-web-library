@@ -5,7 +5,10 @@
  * no addresses, extended public keys, account numbers or exchange transaction ids (ids are the record's hashes).
  */
 export type FinanceSummary = {
-  /** 2 since each tax year carries its declaration (version 1 had `undeclared` and `declared` instead). */
+  /**
+   * 2 since each tax year carries its declaration (version 1 had `undeclared` and `declared` instead), its lines,
+   * documents and open questions as data only (no sentences: the interface words them in each language).
+   */
   version: 2;
   /** When the export ran, ISO 8601 UTC. */
   generatedAt: string;
@@ -24,6 +27,11 @@ export type FinanceSummary = {
   holdings: readonly FinanceHolding[];
   platforms: readonly FinancePlatform[];
   transactions: readonly FinanceTransaction[];
+  /**
+   * Every year with activity, and every year a foreign account (an exchange or a broker abroad) was open at some
+   * point, from the first year with activity to the export's year, oldest first; each such year has that account's
+   * `foreign-account` line.
+   */
   taxYears: readonly FinanceTaxYear[];
   openQuestions: readonly FinanceOpenQuestion[];
 };
@@ -154,14 +162,62 @@ export type FinanceDeclarationFigureKind =
 export type FinanceDeclarationFigure = { kind: FinanceDeclarationFigureKind; amountEur: string };
 
 /**
+ * What exactly a line is about, where its kind covers several things: shares or fund units (ETFs) sold; futures,
+ * contracts for difference (CFDs, leveraged or short positions) or the payments on CFD positions; interest (vouchers,
+ * cashback) or staking rewards paid in crypto. `DECLARATION_LINE_SHAPES` says which kind takes which.
+ */
+export type FinanceDeclarationSubject =
+  | "shares"
+  | "funds"
+  | "futures"
+  | "contracts-for-difference"
+  | "contract-for-difference-payments"
+  | "interest"
+  | "staking";
+
+/**
+ * A kind of document behind a line's figures: a platform's ledger (read through its interface), a ledger export, a
+ * transaction history export, an account statement; the public blockchains' wallet history, the record's manual
+ * entries (with their receipts) and the record's own crypto tax report (`record/report/tax-<year>.md`).
+ */
+export type FinanceSourceDocumentKind =
+  | "ledger"
+  | "ledger-export"
+  | "transaction-history"
+  | "account-statement"
+  | "blockchain-history"
+  | "manual-entries"
+  | "tax-report";
+
+/**
+ * A document behind a line's figures, as data the interface names in each language: its kind, the platform it comes
+ * from (for a ledger, a ledger export, a transaction history or an account statement; never for the others) and its
+ * year. Never an id.
+ */
+export type FinanceSourceDocument = {
+  kind: FinanceSourceDocumentKind;
+  /** A place identifier; there exactly when `SOURCE_DOCUMENT_SHAPES` says so. */
+  place?: string;
+  year: number;
+};
+
+/**
  * One line of a year's declaration: where it goes (annex, table or quadro, field or code; each left out where it is
- * still to confirm), the figures to type in, the documents behind them (described in words, never ids), and the
- * open questions it waits on. Every line is for an accountant to confirm.
+ * still to confirm), what it is about as data (its kind, place and subject: the interface writes its sentence in each
+ * language), the figures to type in, the documents behind them, and the open questions it waits on. Every line is for
+ * an accountant to confirm. `checkFinanceSummary` refuses any other field (a `description` included).
  */
 export type FinanceDeclarationLine = {
   /** Kebab-case, unique in its year (`crypto-held-short-kraken`). */
   identifier: string;
   kind: FinanceDeclarationKind;
+  /**
+   * The platform the line is about (sold on, paid through, the account itself), a place identifier: there exactly
+   * when `DECLARATION_LINE_SHAPES` says so (every kind but income paid in crypto and crypto sent somewhere unknown).
+   */
+  place?: string;
+  /** What exactly, for the kinds that cover several things (see `FinanceDeclarationSubject`); else left out. */
+  subject?: FinanceDeclarationSubject;
   /** Left out when the annex is still to confirm. */
   annex?: FinanceAnnex;
   /** The table (quadro) as the form writes it (`9.4A`, `7`, `8A`); left out when still to confirm. */
@@ -172,25 +228,40 @@ export type FinanceDeclarationLine = {
   sourceCountry?: string;
   /** The counterparty's country code in Table X (`372`); left out when still to confirm or not asked. */
   counterpartCountry?: string;
-  /** What it is, in a sentence, and anything particular about it. */
-  description: string;
   /** The totals to type in; a table with one row per sale has `entries` rows, listed in the source documents. */
   figures: readonly FinanceDeclarationFigure[];
   /** How many rows the table needs (one per sale); left out when one. */
   entries?: number;
-  /** The documents behind the figures, in words (`Kraken ledger export 2023`), never an id. */
-  sourceDocuments: readonly string[];
+  /** The documents behind the figures, at least one. */
+  sourceDocuments: readonly FinanceSourceDocument[];
   /** The identifiers of the open questions that keep this line from being typed in. */
   blockedBy: readonly string[];
   /** Always true: every rule here is for an accountant to confirm. */
   confirm: true;
 };
 
-/** Something the record can't settle alone (an unknown USDT flow, a place not in the record). */
+/**
+ * What an open question is about: crypto that arrived from a place not in the record (its cost unknown), crypto that
+ * left for one, an asset without a price source, and a broker's open positions its statement doesn't value.
+ */
+export type FinanceOpenQuestionKind =
+  "unknown-origin" | "unknown-destination" | "price-unknown" | "open-position-value";
+
+/** How crypto moved, when not by a plain transfer: through the platform's payment service (Binance Pay), or paying a merchant with it. */
+export type FinanceOpenQuestionChannel = "pay" | "merchant-pay";
+
+/**
+ * Something the record can't settle alone, as data the interface words in each language (`openQuestionText`): its
+ * kind, the place and the asset it is about, and how the crypto moved. `OPEN_QUESTION_SHAPES` says which fields each
+ * kind has; `checkFinanceSummary` refuses any other (a `title` or a `detail` included).
+ */
 export type FinanceOpenQuestion = {
   identifier: string;
-  title: string;
-  detail: string;
+  kind: FinanceOpenQuestionKind;
+  /** A place identifier: where the crypto arrived or left, or the broker. */
+  place?: string;
+  /** For crypto that arrived or left through the platform's payment service. */
+  channel?: FinanceOpenQuestionChannel;
   /** `yyyy-mm-dd`. */
   date?: string;
   asset?: string;

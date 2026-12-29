@@ -9,8 +9,8 @@ test("newest year first, each with its status, when it is declared, and an estim
     [2025, "ready", false, true],
     [2024, "ready", false, true],
     [2023, "blocked", false, true],
-    [2022, "nothing-to-declare", false, false],
-    [2021, "nothing-to-declare", false, false],
+    [2022, "ready", false, true],
+    [2021, "ready", false, true],
   ]);
   const year2023 = views.find((view) => view.year === 2023)!;
   expect(year2023).toMatchObject({

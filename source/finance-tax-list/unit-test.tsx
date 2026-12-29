@@ -27,11 +27,25 @@ test("the rules in short with the calm late note, then each year newest first wi
   expect(within(blocked).getByText(/Its filing time ended on Jun 30, 2024; it can still be declared/)).toBeTruthy();
   expect(within(blocked).getAllByRole("table", { name: "Declaration Lines for 2023" }).length).toBeGreaterThan(0);
   expect(within(blocked).getAllByText("€51.86").length).toBeGreaterThanOrEqual(1);
-  const nothing = card("2022");
+  expect(within(card("2022")).getAllByText(/Your Kraken account, an account abroad/).length).toBeGreaterThan(0);
+  expect(within(card("2024")).getAllByText(/eToro account statement 2024/).length).toBeGreaterThan(0);
+});
+
+test("a year with nothing to declare says so, without a table", () => {
+  const [oldest, ...rest] = SAMPLE_FINANCE_SUMMARY.taxYears;
+  render(
+    <FinanceTaxList
+      locale="en"
+      summary={{
+        ...SAMPLE_FINANCE_SUMMARY,
+        taxYears: [{ ...oldest!, status: "nothing-to-declare", declaration: [] }, ...rest],
+      }}
+    />,
+  );
+  const nothing = card("2021");
   expect(within(nothing).getByText("Nothing to Declare")).toBeTruthy();
   expect(within(nothing).getByText("Nothing from your record goes in this year's declaration.")).toBeTruthy();
   expect(within(nothing).queryByRole("table")).toBeNull();
-  expect(within(card("2024")).getAllByText(/eToro account statement 2024/).length).toBeGreaterThan(0);
 });
 
 test("a year whose filing window is still open says when", () => {

@@ -1,6 +1,14 @@
 import { FinanceSummaryError } from "@sharadox/micael-pires-web-library/finance-summary-error";
 import { findSensitiveString } from "@sharadox/micael-pires-web-library/sensitive-string-check";
-import type { FinanceSummary } from "@sharadox/micael-pires-web-library/finance-summary/type";
+import { DECLARATION_LINE_SHAPES } from "@sharadox/micael-pires-web-library/finance-declaration-shape";
+import { OPEN_QUESTION_SHAPES } from "@sharadox/micael-pires-web-library/finance-open-question-shape";
+import { SOURCE_DOCUMENT_SHAPES } from "@sharadox/micael-pires-web-library/finance-source-document-shape";
+import type {
+  FinanceDeclarationKind,
+  FinanceOpenQuestionKind,
+  FinanceSourceDocumentKind,
+  FinanceSummary,
+} from "@sharadox/micael-pires-web-library/finance-summary/type";
 
 type Value = Record<string, unknown>;
 
@@ -20,16 +28,9 @@ const TRANSACTION_KINDS = [
   "futures-result",
 ];
 const YEAR_STATUSES = ["ready", "blocked", "nothing-to-declare"];
-const DECLARATION_KINDS = [
-  "crypto-held-long",
-  "crypto-held-short",
-  "security-sale",
-  "derivative-result",
-  "dividend",
-  "crypto-income",
-  "crypto-disposal-unknown",
-  "foreign-account",
-];
+const DECLARATION_KINDS = Object.keys(DECLARATION_LINE_SHAPES);
+const SOURCE_DOCUMENT_KINDS = Object.keys(SOURCE_DOCUMENT_SHAPES);
+const OPEN_QUESTION_KINDS = Object.keys(OPEN_QUESTION_SHAPES);
 const ANNEXES = ["E", "G", "G1", "J"];
 const FIGURE_KINDS = ["realization", "acquisition", "expenses", "net-income", "gross-income", "foreign-tax"];
 /** A country's code in the Modelo 3's Table X: three digits. */
@@ -78,6 +79,24 @@ const optional = (value: unknown, path: string, check: (value: unknown, path: st
 const fields = (value: Value, path: string, checks: Record<string, (value: unknown, path: string) => void>) => {
   for (const [name, check] of Object.entries(checks)) check(value[name], `${path}.${name}`);
 };
+/** Checks the fields, then refuses any field the checks don't name (an old sentence field, a typo). */
+const exactly = (value: Value, path: string, checks: Record<string, (value: unknown, path: string) => void>) => {
+  fields(value, path, checks);
+  for (const name of Object.keys(value)) if (!(name in checks)) refuse(`${path}.${name}`, "not a field of its type");
+};
+/** A field its kind's shape requires (`wanted`) or forbids. */
+const shaped = (wanted: boolean, check: (value: unknown, path: string) => void) => (value: unknown, path: string) => {
+  if (value === undefined) {
+    if (wanted) refuse(path, "missing for its kind");
+  } else if (!wanted) refuse(path, "not for its kind");
+  else check(value, path);
+};
+/** A field that may be left out, one of `choices` when there; forbidden when there are none. */
+const allowed = (choices: readonly string[]) => (value: unknown, path: string) =>
+  optional(value, path, (given) => shaped(choices.length > 0, () => oneOf(given, path, choices))(given, path));
+const yearNumber = (value: unknown, path: string) => {
+  if (!Number.isInteger(value) || (value as number) < 2000 || (value as number) > 2100) refuse(path, "not a year");
+};
 const each = (value: unknown, path: string, check: (item: Value, path: string) => void) =>
   list(value, path).forEach((item, index) => check(object(item, `${path}[${index}]`), `${path}[${index}]`));
 
@@ -85,17 +104,29 @@ const country = (value: unknown, path: string) => {
   if (typeof value !== "string" || !COUNTRY.test(value)) refuse(path, "not a country code");
 };
 
+/** A source document: its kind, its platform exactly when its kind names one, and its year. */
+const sourceDocument = (document: Value, path: string) =>
+  exactly(document, path, {
+    kind: (kind, where) => oneOf(kind, where, SOURCE_DOCUMENT_KINDS),
+    place: (place, where) =>
+      shaped(SOURCE_DOCUMENT_SHAPES[document.kind as FinanceSourceDocumentKind].place, identifier)(place, where),
+    year: yearNumber,
+  });
+
 /** A declaration line, its blockers among the open questions `known`. */
-const declarationLine = (line: Value, path: string, known: ReadonlySet<unknown>) =>
-  fields(line, path, {
+const declarationLine = (line: Value, path: string, known: ReadonlySet<unknown>) => {
+  const shape = () => DECLARATION_LINE_SHAPES[line.kind as FinanceDeclarationKind];
+  exactly(line, path, {
     identifier,
     kind: (kind, where) => oneOf(kind, where, DECLARATION_KINDS),
+    place: (place, where) => shaped(shape().place, identifier)(place, where),
+    subject: (subject, where) =>
+      shaped(shape().subjects.length > 0, () => oneOf(subject, where, shape().subjects))(subject, where),
     annex: (annex, where) => optional(annex, where, (given) => oneOf(given, where, ANNEXES)),
     table: (table, where) => optional(table, where, text),
     field: (field, where) => optional(field, where, text),
     sourceCountry: (code, where) => optional(code, where, country),
     counterpartCountry: (code, where) => optional(code, where, country),
-    description: text,
     figures: (figures, where) =>
       each(figures, where, (figure, inner) =>
         fields(figure, inner, { kind: (kind, at) => oneOf(kind, at, FIGURE_KINDS), amountEur: decimal }),
@@ -106,7 +137,7 @@ const declarationLine = (line: Value, path: string, known: ReadonlySet<unknown>)
       }),
     sourceDocuments: (documents, where) => {
       if (list(documents, where).length === 0) refuse(where, "no document");
-      (documents as unknown[]).forEach((document, index) => text(document, `${where}[${index}]`));
+      each(documents, where, sourceDocument);
     },
     blockedBy: (blockers, where) =>
       list(blockers, where).forEach((blocker, index) => {
@@ -116,6 +147,7 @@ const declarationLine = (line: Value, path: string, known: ReadonlySet<unknown>)
       if (confirm !== true) refuse(where, "not true");
     },
   });
+};
 
 /** What a year's lines give: nothing to declare without a line, blocked when one waits on a question, else ready. */
 const statusOf = (lines: readonly Value[]) =>
@@ -132,8 +164,10 @@ const price = (value: unknown, path: string) => {
 };
 
 /**
- * Checks that a JSON value is a FinanceSummary this interface knows (version 2, every field of its type, each tax year's status the one its
- * declaration lines give, every blocker an open question) and holds
+ * Checks that a JSON value is a FinanceSummary this interface knows (version 2, every field of its type, each tax
+ * year's status the one its declaration lines give, every blocker an open question; declaration lines, source
+ * documents and open questions shaped as their kinds say, `DECLARATION_LINE_SHAPES`, `SOURCE_DOCUMENT_SHAPES` and
+ * `OPEN_QUESTION_SHAPES`, with no field their type lacks, so a source kind it doesn't know or a sentence is refused) and holds
  * nothing that looks like a wallet address, an extended key, an account number or a transaction id
  * (`findSensitiveString`). It answers the value as a FinanceSummary, or throws a FinanceSummaryError naming only the
  * JSON path and the reason, never the value. The import and the Finance area both run it.
@@ -211,10 +245,7 @@ export function checkFinanceSummary(value: unknown): FinanceSummary {
     taxYears: (given, path) =>
       each(given, path, (year, at) =>
         fields(year, at, {
-          year: (number, where) => {
-            if (!Number.isInteger(number) || (number as number) < 2000 || (number as number) > 2100)
-              refuse(where, "not a year");
-          },
+          year: yearNumber,
           crypto: (crypto, where) =>
             fields(object(crypto, where), where, {
               exemptGainEur: decimal,
@@ -244,17 +275,19 @@ export function checkFinanceSummary(value: unknown): FinanceSummary {
         }),
       ),
     openQuestions: (given, path) =>
-      each(given, path, (question, at) =>
-        fields(question, at, {
+      each(given, path, (question, at) => {
+        const shape = () => OPEN_QUESTION_SHAPES[question.kind as FinanceOpenQuestionKind];
+        exactly(question, at, {
           identifier,
-          title: text,
-          detail: text,
+          kind: (kind, where) => oneOf(kind, where, OPEN_QUESTION_KINDS),
+          place: (place, where) => shaped(shape().place, identifier)(place, where),
+          channel: (channel, where) => allowed(shape().channels)(channel, where),
           date: (day, where) => optional(day, where, date),
-          asset: (asset, where) => optional(asset, where, text),
+          asset: (asset, where) => shaped(shape().asset, text)(asset, where),
           quantity: (quantity, where) => optional(quantity, where, decimal),
           amountEur: (amount, where) => optional(amount, where, decimal),
-        }),
-      ),
+        });
+      }),
   });
   const sensitive = findSensitiveString(summary);
   if (sensitive) refuse(sensitive, "looks like an address, a key, an account number or a transaction id");

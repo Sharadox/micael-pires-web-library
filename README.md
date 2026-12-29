@@ -292,9 +292,12 @@ ids)` reads at once and every minute.
 
 - `finance-summary-check`: `checkFinanceSummary(value)` checks version 2 and every field (decimals, dates, kinds,
   identifiers; each tax year's status is the one its declaration lines give, and every line's `blockedBy` names an
-  open question) and refuses anything that looks like a credential, throwing a `FinanceSummaryError`
-  (`finance-summary-error`) whose message names only the JSON path and the reason
-  (`$.openQuestions[0].detail: looks like an address, a key, an account number or a transaction id`).
+  open question; declaration lines, source documents and open questions have exactly the fields their kind's shape
+  gives, `DECLARATION_LINE_SHAPES` (`finance-declaration-shape`), `SOURCE_DOCUMENT_SHAPES`
+  (`finance-source-document-shape`) and `OPEN_QUESTION_SHAPES` (`finance-open-question-shape`), so an unknown source
+  kind, a missing place or a leftover sentence such as `description` is refused) and refuses anything that looks like
+  a credential, throwing a `FinanceSummaryError` (`finance-summary-error`) whose message names only the JSON path and
+  the reason (`$.openQuestions[0].asset: looks like an address, a key, an account number or a transaction id`).
 - `sensitive-string-check`: `findSensitiveString(value)`: the path of the first string that looks like a wallet
   address (Bitcoin, bech32, Ethereum, Solana, Tron…), an extended key (xpub, zpub, xprv…), an IBAN or account number,
   or an exchange's transaction id, alone or inside a sentence; a key that looks like one is named by its parent
@@ -308,7 +311,9 @@ ids)` reads at once and every minute.
 `splitByKind`, `splitByPlace`, in whole cents), `finance-tax-year` (`taxYearViews`: status, filing window, `late`, `inProgress`, nets and
 the 28% estimate), `finance-question-anchor` (`openQuestionAnchor`), `finance-transaction-filter`
 (`filterTransactions`, `sortTransactions`, `transactionChoices`), `finance-open-question` (`listOpenQuestions`),
-`finance-text` (`euroText`, `priceText`, `quantityText`, `shareText`, `timeText`, `placeName`), `finance-words`
+`finance-text` (`euroText`, `priceText`, `quantityText`, `shareText`, `timeText`, `placeName`),
+`finance-declaration-text` (`declarationLineText`), `finance-source-document-text` (`sourceDocumentText`),
+`finance-open-question-text` (`openQuestionText`: title and detail), `finance-words`
 (`FINANCE_WORDS` and the name words, English and European Portuguese). Pieces: `finance-overview`,
 `finance-holding-table`, `finance-history`, `finance-tax-list`, `finance-declaration-table`, `finance-question-list`,
 `finance-state-card`.
@@ -320,8 +325,18 @@ Each tax year (`FinanceTaxYear`) carries its `status` (`ready`, `blocked`, `noth
 `table` (quadro: `7`, `9.4A`, `9.2A`, `9.2B`, `8A`, `11`), `field` (code: `G01`, `G20`, `G30`, `E11`), the Table X
 country codes (`sourceCountry`, `counterpartCountry`), each left out where it is still to confirm, the `figures` to
 type in (realization, acquisition, expenses, net income, gross income, tax paid abroad), how many rows (`entries`),
-the `sourceDocuments` in words (never ids), the open questions it waits on (`blockedBy`), and `confirm: true` (an
-accountant confirms every line). `FinanceDeclarationTable` lists a year's lines with a copy button per figure, giving
+the `sourceDocuments`, the open questions it waits on (`blockedBy`), and `confirm: true` (an accountant confirms
+every line). The export sends data only, never a sentence: a line says what it is through its `kind`, its `place` (the
+platform sold on, paid through, or the account; every kind but income paid in crypto and crypto sent somewhere
+unknown) and, where a kind covers several things, its `subject` (`shares`, `funds`, `futures`,
+`contracts-for-difference`, `contract-for-difference-payments`, `interest`, `staking`); a source document is
+`{ kind, place?, year }` (`ledger`, `ledger-export`, `transaction-history`, `account-statement` with their platform;
+`blockchain-history`, `manual-entries`, `tax-report` without); an open question is `{ identifier, kind, place?,
+channel?, date?, asset?, quantity?, amountEur? }` (`unknown-origin`, `unknown-destination`, `price-unknown`,
+`open-position-value`; channel `pay` or `merchant-pay`). The library writes every sentence and name from that data in
+English and European Portuguese (`declarationLineText`, `sourceDocumentText`, `openQuestionText`). Every year a foreign
+account (an exchange or a broker abroad) was open has that account's `foreign-account` line (Annex J, table 11), from
+the first year with activity to the export's year. `FinanceDeclarationTable` lists a year's lines with a copy button per figure, giving
 it as the Portal das Finanças takes it (`185,20`), and links each blocker to its Open Questions card
 (`#open-question-<identifier>`). A past year whose filing window (1 April to 30 June of the next year) has closed gets
 a calm note: it can still be declared, late, with an accountant.
