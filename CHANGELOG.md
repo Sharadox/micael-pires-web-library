@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/micael-pires-web-library`, newest first.
 
+## 0.5.0
+
+application-declaration: MICAEL_PIRES_APPLICATION, the Micael Pires Application as a closed sub-Application of the Sharadox Account (finance, health, account-key and the folder Actions; read ban exceptions; return addresses for production, development and every feature branch). account-web-library pinned to 0.45.0-development.464 and sharadox-web-library to 0.67.1-development.364 (one copy of account-web-library).
+
 ## 0.4.0
 
 Taxes and Open Questions speak the page's language: the export sends data only (a line's place and subject, source documents as kind, place and year, open questions as kind, place, channel and asset) and the library writes every sentence and name in English and European Portuguese; checkFinanceSummary refuses unknown source kinds and leftover sentences. Every year a foreign account was open has its Annex J, table 11 line (the sample too). FinanceSummary stays version 2.
