@@ -7,18 +7,19 @@ import type { FrameProperties } from "@sharadox/micael-pires-web-library/frame/t
 /**
  * Everything around a page of a Micael Pires site or application: Sharadox's bar and footer (sharadox-web-library's
  * PageFrame, the same on every Sharadox family site) with the owner's logo, no section links, the color and corner
- * styles, the language switch, the legal row, the cookie panel and "Website by Sharadox". micaelpires.com's own copy
+ * styles, the language switch, the legal row, the cookie panel (listing the site's own `storage`) and "Website by Sharadox". micaelpires.com's own copy
  * of this frame goes once it uses this one (duplication is a bug).
  *
  * @example
  * <Frame locale="en" path="/training" home="https://micaelpires.com/en"><TrainingPage … /></Frame>
  */
-export function Frame({ locale, path = "", home, action = null, children }: FrameProperties) {
+export function Frame({ locale, path = "", home, action = null, storage, children }: FrameProperties) {
   const logo = <Logo locale={locale} href={home} />;
   return (
     <PageFrame
       locale={locale}
       path={path}
+      {...(storage ? { storage } : {})}
       navigation={{ logo, links: [], action, styles: CORNER_STYLES }}
       footer={{
         brand: {

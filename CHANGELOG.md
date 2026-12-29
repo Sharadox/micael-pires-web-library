@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/micael-pires-web-library`, newest first.
 
+## 0.6.0
+
+Frame takes storage (the site's session cookies, listed in the cookie panel through PageFrame); finance-import always hands the agent's keys from END_TO_END_ENCRYPTION_PRIVATE_KEY to readAgentKeys (a test proves no key file is ever read; end-to-end-encryption-web-library stays 0.6.0, the one copy account-web-library uses); the declaration's JSDoc says Communications go in it alone; account-web-library pinned to 0.47.0-development.472 and sharadox-web-library to 0.67.2-development.368.
+
 ## 0.5.0
 
 application-declaration: MICAEL_PIRES_APPLICATION, the Micael Pires Application as a closed sub-Application of the Sharadox Account (finance, health, account-key and the folder Actions; read ban exceptions; return addresses for production, development and every feature branch). account-web-library pinned to 0.45.0-development.464 and sharadox-web-library to 0.67.1-development.364 (one copy of account-web-library).

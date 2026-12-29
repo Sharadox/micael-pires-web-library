@@ -34,6 +34,7 @@ const ACTIONS: readonly AccountAction[] = [
  * every `read`. Its return addresses are the sign-in callbacks of production, development and every feature branch
  * (the branch pattern, honored only off production). Plain data: the account site's seed and the application's
  * deploy step both pass it to account-web-library's `setUpSubApplication`, so the two declarations match exactly.
+ * Communications, if ever added, go in this declaration only, so the seed and the deploy step agree.
  *
  * @example
  * await setUpSubApplication(server, MICAEL_PIRES_APPLICATION);
