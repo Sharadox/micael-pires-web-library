@@ -1,4 +1,4 @@
-import { readAgentKeys } from "@sharadox/end-to-end-encryption-web-library/agent-key-file";
+import { readAgentKeys } from "@sharadox/end-to-end-encryption-web-library/agent-key";
 import { createFolderClient } from "@sharadox/end-to-end-encryption-web-library/folder-client";
 import { FolderApiError } from "@sharadox/end-to-end-encryption-web-library/folder-api-error";
 import { FINANCE_FOLDER_METADATA, isFinanceFolder } from "@sharadox/micael-pires-web-library/finance-folder";

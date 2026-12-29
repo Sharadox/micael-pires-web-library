@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { installBrowserEnvironment } from "@sharadox/test-web-library/browser-environment";
 
@@ -36,4 +36,24 @@ test("the logo leads to the given home, and the bar carries the given action", (
     "https://micaelpires.com/pt",
   );
   expect(within(bar).getAllByRole("link", { name: "Ação" }).length).toBeGreaterThan(0);
+});
+
+test("the site's own browser storage reaches the cookie panel", async () => {
+  render(
+    <Frame
+      locale="en"
+      storage={[
+        {
+          name: "__Secure-development-access",
+          place: "cookie",
+          text: { en: "Keeps you signed in.", pt: "Mantém a sessão iniciada." },
+        },
+      ]}
+    >
+      <p>Page</p>
+    </Frame>,
+  );
+  // A first visit opens the panel; its Details list the site's own storage under Required.
+  await act(async () => (await screen.findByRole("button", { name: "Details" }, { timeout: 3000 })).click());
+  expect(screen.getByText(/__Secure-development-access/).textContent).toContain("Keeps you signed in.");
 });
