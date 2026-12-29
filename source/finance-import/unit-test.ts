@@ -4,7 +4,19 @@ import { encodeBase64Url } from "@sharadox/end-to-end-encryption-web-library/bas
 import { createFolderClient } from "@sharadox/end-to-end-encryption-web-library/folder-client";
 import { createTestFolderServer } from "@sharadox/end-to-end-encryption-web-library/test-folder-server";
 import type { TestFolderUser } from "@sharadox/end-to-end-encryption-web-library/test-folder-server/type";
-import { runFinanceImport } from "@sharadox/micael-pires-web-library/finance-import";
+// The real key reader, watched: the import must always hand it the key from its environment.
+const keyReader = vi.hoisted(() => ({ calls: [] as unknown[][] }));
+vi.mock("@sharadox/end-to-end-encryption-web-library/agent-key-file", async (original) => {
+  const real = await original<typeof import("@sharadox/end-to-end-encryption-web-library/agent-key-file")>();
+  return {
+    ...real,
+    readAgentKeys: (...parameters: Parameters<typeof real.readAgentKeys>) => {
+      keyReader.calls.push(parameters);
+      return real.readAgentKeys(...parameters);
+    },
+  };
+});
+const { runFinanceImport } = await import("@sharadox/micael-pires-web-library/finance-import");
 import { SAMPLE_FINANCE_SUMMARY } from "@sharadox/micael-pires-web-library/finance-sample-summary";
 
 const ADDRESS = "https://application.example";
@@ -158,4 +170,22 @@ test("uses the platform's fetch when given none", async () => {
   vi.unstubAllGlobals();
   expect(code).toBe(0);
   expect(lines).toHaveLength(1);
+});
+
+test("the agent's keys always come from END_TO_END_ENCRYPTION_PRIVATE_KEY as given, never a key file", async () => {
+  const { environment, run } = await setUp();
+  keyReader.calls.length = 0;
+  expect(await run(JSON.stringify(SAMPLE_FINANCE_SUMMARY))).toBe(0);
+  expect(keyReader.calls).toEqual([
+    [
+      "finance-import",
+      { environment: { END_TO_END_ENCRYPTION_PRIVATE_KEY: environment.END_TO_END_ENCRYPTION_PRIVATE_KEY } },
+    ],
+  ]);
+  // Without it, nothing reads keys at all (no file fallback).
+  keyReader.calls.length = 0;
+  expect(
+    await run(JSON.stringify(SAMPLE_FINANCE_SUMMARY), { ...environment, END_TO_END_ENCRYPTION_PRIVATE_KEY: "" }),
+  ).toBe(1);
+  expect(keyReader.calls).toEqual([]);
 });

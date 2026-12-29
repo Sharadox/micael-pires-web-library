@@ -376,7 +376,7 @@ folder an Access makes), later runs replace the item. It prints only counts
 (`{"folder":"created","holdings":8,"platforms":6,"transactions":35,"taxYears":6,"openQuestions":3}`). Its three
 settings come from the environment only, through `sharadox with-credentials`, never arguments or files:
 `MICAEL_PIRES_APPLICATION_ADDRESS`, `MICAEL_PIRES_FINANCE_IMPORT_TOKEN` (the artificial-intelligence Access token) and
-`END_TO_END_ENCRYPTION_PRIVATE_KEY` (the agent's keys, read by end-to-end-encryption-web-library's `agent-key` from the environment alone).
+`END_TO_END_ENCRYPTION_PRIVATE_KEY` (the agent's keys, handed to end-to-end-encryption-web-library's `readAgentKeys` from the environment, so no key file is ever read).
 
 ```sh
 finance-export | sharadox with-credentials micael-pires-finance-import

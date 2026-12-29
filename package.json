@@ -66,7 +66,7 @@
   "dependencies": {
     "@sharadox/account-web-library": "0.46.0-encryption-unlock-origin.467",
     "@sharadox/encrypted-folder-web-library": "^0.8.0",
-    "@sharadox/end-to-end-encryption-web-library": "0.7.0-development.45",
+    "@sharadox/end-to-end-encryption-web-library": "0.6.0",
     "@sharadox/icon-web-library": "0.10.0-development.99",
     "@sharadox/interface-web-library": "0.7.4",
     "@sharadox/internationalization-web-library": "^0.5.2",
