@@ -1,17 +1,1978 @@
-# micael-pires-web-library
+# @sharadox/micael-pires-web-library
 
 > Micael Pires's sites and applications: the shared frame, and the content of application.micaelpires.com (the owner's training and nutrition plan).
 
-This file describes the repository itself, for language models and agents.
+Full documentation: https://sharadox.com/en/documentation/micael-pires-web-library
 
-- Repository: https://github.com/Sharadox/micael-pires-web-library (Sharadox organization; main branch `index`, work on `<feature>.development` → `development` → `index`)
-- Agents: AGENTS.md (purpose, layout, commands, rules, how its specialist agent works); the workspace guide is https://github.com/Sharadox/sharadox-tool/blob/index/AGENTS.md
-- Commands: pnpm install, pnpm test:unit, pnpm build, pnpm lint, pnpm type-check, pnpm verify
-- License: Sharadox Open Source License (Licença de Código Aberto Sharadox) 0.3.0; LICENSE.md links the binding Portuguese text (source/license/portuguese.md) and the English translation (source/license/english.md)
-- Training content (the owner's home training plan, `en` and `pt`, typed with @sharadox/training-web-library): `exercise/<identifier>` (74 zero-equipment exercises with steps, mistakes, variations, knee notes, sources and movement figures), `exercise-list` (`EXERCISES`) and the group lists (`push-exercise-list`…), `training-program` (`TRAINING_PROGRAM`: push/pull/legs twice a week at 05:00 with running, mobility, agility and walks), `training-phase` (Foundation, Build, Strength and Endurance, each followed by a deload), `training-session/<identifier>`, `training-block/<identifier>`, `phase-dose` (`phaseDose`, `NOT_THIS_PHASE`: a dose with no sets means the exercise is not done in that phase), `training-guidance` (`TRAINING_GUIDANCE`), `training-source` (`TRAINING_SOURCES`, verified DOIs), and drawing helpers `pose-reach`, `limb-reach`, `pose-ground`, `figure-bound`
+Micael Pires's sites and applications: the shared frame, and the content of application.micaelpires.com (the owner's training and nutrition plan).
 
-- Nutrition content (typed with @sharadox/nutrition-web-library, English and European Portuguese): food/<identifier> (41 foods with nutrients per 100 g from USDA FoodData Central, `usual` marks the owner's shopping), food-list (FOOD_LIST), recipe/<identifier> (22 Easy and Special recipes, no onion or garlic), recipe-list (RECIPE_LIST), meal-plan (MEAL_PLAN: six meals from 04:15 to 18:30 and five daily habits), nutrition-guidance (NUTRITION_GUIDANCE), food-drawing-list (foodDrawing), recipe-drawing-list (recipeDrawing), food-drawing-frame, food-drawing-soft, recipe-drawing-vessel
-- The default day (first Easy of every meal) meets energy, protein, fiber, ALA, lysine, iron, zinc, calcium and iodine (5 g of iodized salt) from food; vitamin D, EPA/DHA are short and B12 comes from the owner's prescription (source/meal-plan/day-unit-test.ts)
-- Application interface (application.micaelpires.com): area pages today-page (TodayPage), training-page, exercise-page, nutrition-page, recipe-page, food-page, progress-page, data-page, each taking `locale` and `plan` (HEALTH_PLAN from health-plan-content; HEALTH_DRAWINGS for nutrition, recipe and food); records through health-data (HealthDataProvider, useHealthData) over health-vault (end-to-end encrypted items: one per day, the profile and each photo; 24-word recovery phrase; device unlock; export format micael-pires-health/v1; import needs the phrase) and health-store (IndexedDB, ciphertext only); layout pieces frame (Frame, storage? passed to PageFrame for the cookie panel), interface-frame (InterfaceFrame), area-shell (AreaShell), logo; no analytics and no network calls with the owner's data
-- Finance area (`/<locale>/finance`, the owner's investments): finance-page (FinancePage: locale, source, unlock, prices) with finance-overview, finance-holding-table, finance-history, finance-tax-list, finance-question-list, finance-state-card; figures are one FinanceSummary (finance-summary/type, version 2, decimals as strings, no addresses) read by finance-source implementations: finance-folder-source (folderFinanceSource: the Finance folder's one end-to-end encrypted item, decrypted with the unlocked account's keys) and finance-sample-source (sampleFinanceSource, made-up, labeled Sample Data); checks: finance-summary-check (checkFinanceSummary, FinanceSummaryError naming only the JSON path) and sensitive-string-check (findSensitiveString: wallet addresses, extended keys, IBANs, account numbers, transaction ids); logic: finance-decimal (exact), finance-valuation, finance-tax-year (status, filing window 1 April to 30 June, late, 28% estimate), finance-declaration-table (each tax year's declaration lines: annex, quadro, code, Table X countries, figures with copy buttons in the Portal's format, source documents, blockers linking to Open Questions, accountant to confirm; every foreign account open in a year has its Annex J table 11 line), and the words written from data in English and European Portuguese, as the export sends no sentence: finance-declaration-text (declarationLineText from a line's kind, place and subject), finance-source-document-text (sourceDocumentText from { kind, place?, year }), finance-open-question-text (openQuestionText from a question's kind, channel, asset and place), with the shapes checkFinanceSummary holds them to (finance-declaration-shape DECLARATION_LINE_SHAPES, finance-source-document-shape SOURCE_DOCUMENT_SHAPES, finance-open-question-shape OPEN_QUESTION_SHAPES; unknown kinds and leftover sentence fields refused), finance-question-anchor (openQuestionAnchor), finance-transaction-filter, finance-open-question, finance-text, finance-words; prices: finance-price (CoinGecko simple-price from the browser, padded with PRICE_PADDING_IDS, once a minute, memory only, "Prices Unavailable" with the last known) and finance-price-watch (useFinancePrices); import: the `micael-pires-finance-import` bin (finance-import's runFinanceImport) reads the JSON on STDIN and writes the Finance folder's item as an artificial-intelligence Access, settings MICAEL_PIRES_APPLICATION_ADDRESS, MICAEL_PIRES_FINANCE_IMPORT_TOKEN, END_TO_END_ENCRYPTION_PRIVATE_KEY from the environment only
-- Account system: application-declaration (MICAEL_PIRES_APPLICATION: SubApplicationSetUp for setUpSubApplication; identifier micael-pires-application-web-application, parent sharadox-web-application, rolePrefix micael-pires-application, Actions finance, health, account-key (create, read) and FOLDER_ACTIONS, all in micael-pires-application-index, languages pt, closed, read ban exceptions, return addresses https://application.micaelpires.com/api/sign-in/complete, https://development.application.micaelpires.com/api/sign-in/complete and the pattern https://*.development.application.micaelpires.com/api/sign-in/complete)
+Built from `template-web-library`: TypeScript in `source/`, one thing per folder, imports by package name, versions from 0.1.0, released by tagging `v<version>` on `index`.
+
+## Training content
+
+The owner's home training plan, typed with `@sharadox/training-web-library`'s contract (`Exercise`, `Program`,
+`MovementFigure`), every text in American English and European Portuguese (`TrainingLocale`, `"en" | "pt"`). It is
+written for a returning beginner whose knees hurt easily: zero equipment (floor, wall, table, chair, towel, door,
+step, outdoors), knee-safe versions first, the pain rule everywhere.
+
+### What is there
+
+- `exercise/<identifier>` (74 exercises, one folder each): `PUSH_UP`, `TABLE_ROW`, `BOX_SQUAT`… Each is a
+  `TrainingExercise`: title, description, category, qualities, muscles, equipment, measure, per side, at least four
+  steps, three mistakes with their fixes, breathing, easier and harder versions, a knee note, the studies it leans on
+  (`sources`) and its drawing (`figure`: key poses drawn by the training library's `MovementFigure`).
+- `exercise/type`: `TrainingLocale`, `TrainingText`, `TrainingExercise` (the contract's `Exercise` plus `sources`).
+- `exercise-list`: `EXERCISES`, every exercise; the groups are `warm-up-exercise-list`, `push-exercise-list`,
+  `pull-exercise-list`, `leg-exercise-list`, `core-exercise-list`, `mobility-exercise-list`, `cardio-exercise-list`
+  and `agility-exercise-list` (`PUSH_EXERCISES`…), each from the easiest to the hardest.
+- `training-program`: `TRAINING_PROGRAM`, the week (push, pull and legs twice, each at 05:00 with a run, mobility or
+  agility after it, brisk walks on Tuesday, Wednesday and Saturday, Sunday free) and its phases.
+- `training-phase`: `TRAINING_PHASES`: Foundation (weeks 1–4), Build (6–9), Strength and Endurance (11–14), each
+  followed by a deload week (5, 10, 15); then the program repeats one version harder.
+- `training-session/<identifier>`: one `Session` each (`PUSH_A`, `MONDAY_RUN`, `SUNDAY_REST`…);
+  `training-block/<identifier>` the shared warm-ups and cool-downs; `training-block-text` the main block's and the
+  finisher's titles.
+- `phase-dose`: `phaseDose({ foundation, build, strengthEndurance })` gives a prescription a dose for all six
+  phases, each deload at about 60% of the volume with one more repetition in reserve; a phase left out gets
+  `NOT_THIS_PHASE` (no sets), so one place of a session can name a different exercise version per phase. The
+  interface leaves out a prescription whose dose has no sets.
+- `training-guidance`: `TRAINING_GUIDANCE`, the short texts the application shows (how to use the plan, the pain
+  rule, when to see a physiotherapist, progression, deloads, warm-up, breathing, running, pulling without a bar, rest,
+  sleep, not medical advice).
+- `training-source`: `TRAINING_SOURCES`, the studies and guidelines cited (identifier, title, authors, publication,
+  year, DOI and its address, and what the plan takes from it), every DOI checked against Crossref.
+- Drawing helpers: `pose-reach` (`poseReach`: give the hands and ankles as points, get the angles, so they stay
+  planted between poses), `limb-reach` (`limbReach`, the two-segment solver behind it), `pose-ground` (`poseGround`:
+  rest a pose's lowest point on the floor or a surface) and `figure-bound` (`figureBound`: the box around a posed
+  figure).
+
+### How to change it
+
+- **An exercise:** edit its folder. Keep at least four steps, three mistakes, one to three easier and harder versions
+  (another exercise's identifier, or a text), and both languages. Write poses with `poseReach`/`poseGround`; the
+  tests check every pose rests on the floor (y 90) or its prop and stays inside the 100 × 100 frame.
+- **A new exercise:** a new folder `exercise/<identifier>`, added to its group's list and to `EXPECTED` in
+  `exercise-list/unit-test.ts`.
+- **The program:** edit a session in `training-session/`. The tests check that every exercise exists, every phase has
+  a sensible dose, deloads land near 60%, the sessions fit 04:30–19:00 outside work (14:00–18:00) with mornings under
+  75 minutes, weekly running never rises more than 10% (`runningRamp` and `rampCheck` from the training library),
+  and every week reaches the WHO 2020 guidelines (150+ aerobic minutes, strength on 2+ days).
+- **A source:** add it to `TRAINING_SOURCES` with a verified DOI, then cite its identifier.
+
+```ts
+import { EXERCISES } from "@sharadox/micael-pires-web-library/exercise-list";
+import { TRAINING_PROGRAM } from "@sharadox/micael-pires-web-library/training-program";
+import { doseFor } from "@sharadox/training-web-library/dose-for";
+
+const monday = TRAINING_PROGRAM.week[0];
+const foundation = TRAINING_PROGRAM.phases[0];
+for (const item of monday.sessions[0].blocks[1].items) {
+  const dose = doseFor(item, foundation);
+  if (dose.sets > 0) console.log(item.exercise, dose.sets, dose.amount);
+}
+```
+
+## Nutrition content
+
+The owner's vegan nutrition plan for application.micaelpires.com, typed with
+[`@sharadox/nutrition-web-library`](https://github.com/Sharadox/nutrition-web-library) and written in English and
+European Portuguese (`Translated<"en" | "pt">`). It is built on the foods the owner already buys, adds what a complete
+vegan day needs, never uses onion or garlic, and offers an Easy or a Special choice at every meal.
+
+### Install
+
+```sh
+pnpm add @sharadox/micael-pires-web-library @sharadox/nutrition-web-library
+```
+
+### What is in it
+
+| Import (`@sharadox/micael-pires-web-library/…`) | Export                      | What it is                                                                                                                                 |
+| ----------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `food/<identifier>`                             | `<IDENTIFIER>_FOOD`         | One food (`Food`): texts, category, nutrients per 100 g from USDA FoodData Central (its id in `source`), portion, why, storage, drawing.   |
+| `food-list`                                     | `FOOD_LIST`                 | All 41 foods: the 20 the owner buys (`usual: true`), then the 21 the plan adds (`usual: false`, `why` says what each brings).              |
+| `food-drawing/<identifier>`                     | `<Identifier>Drawing`       | The food's original monochrome drawing (props `title`, `className`; `role="img"`).                                                         |
+| `food-drawing-list`                             | `foodDrawing(identifier)`   | The drawing component a food's `picture.source` names, or `undefined`.                                                                     |
+| `food-drawing-frame`                            | `FoodDrawingFrame`          | The 100 × 100 `svg` every drawing draws in: round strokes in `currentColor`, named by its `<title>`.                                       |
+| `food-drawing-soft`                             | `FOOD_DRAWING_SOFT`         | The style of a drawing's far side: `--middleground` when set (with `--middleground-opacity: 1`), else the foreground at 45%.               |
+| `recipe/<identifier>`                           | `<IDENTIFIER>_RECIPE`       | One recipe (`Recipe`): Easy or Special, meal slots, servings, minutes, ingredients in grams and kitchen words, steps, why, tips, keeps.    |
+| `recipe-list`                                   | `RECIPE_LIST`               | All 22 recipes.                                                                                                                            |
+| `recipe-drawing/<identifier>`                   | `<Identifier>Drawing`       | The recipe's drawing: its dish with the food in it.                                                                                        |
+| `recipe-drawing-list`                           | `recipeDrawing(identifier)` | The drawing component a recipe's `picture.source` names, or `undefined`.                                                                   |
+| `recipe-drawing-vessel`                         | `RecipeDrawingVessel`       | A dish outline (`bowl`, `plate`, `jar`, `glass`, `box`, `tray`, `pot`) for recipe drawings.                                                |
+| `meal-plan`                                     | `MEAL_PLAN`                 | The day (`MealPlan`): six meals fitted to waking at 04:00, training at 05:00, work 14:00–18:00 and sleep at 20:00, and five daily habits.  |
+| `nutrition-guidance`                            | `NUTRITION_GUIDANCE`        | The short texts the application shows: Easy and Special, the Sunday batch, iron and vitamin C, tea and coffee, beans, flax, honest limits. |
+
+### Example
+
+```tsx
+import { servingNutrients } from "@sharadox/nutrition-web-library/nutrient-sum";
+import { FOOD_LIST } from "@sharadox/micael-pires-web-library/food-list";
+import { MEAL_PLAN } from "@sharadox/micael-pires-web-library/meal-plan";
+import { RECIPE_LIST } from "@sharadox/micael-pires-web-library/recipe-list";
+import { recipeDrawing } from "@sharadox/micael-pires-web-library/recipe-drawing-list";
+
+const lunch = MEAL_PLAN.slots.find((slot) => slot.identifier === "lunch")!;
+const recipe = RECIPE_LIST.find((item) => item.identifier === lunch.easy[0])!; // The Usual Bowl
+const Drawing = recipeDrawing(recipe.identifier)!;
+const nutrients = servingNutrients(recipe, FOOD_LIST); // about 820 kcal and 49 g of protein
+
+export const Card = () => (
+  <article>
+    <Drawing title={recipe.title.en} className="picture" />
+    <h2>{recipe.title.en}</h2>
+    <p>{Math.round(nutrients.proteinGrams ?? 0)} g of protein</p>
+  </article>
+);
+```
+
+### The default day
+
+The first Easy recipe of every meal makes the default day. It is tested against generic profiles bracketing a lean,
+active young man (22–35 years, 175–190 cm, 62–78 kg, activity 1.4, 450 training kilocalories a day, gaining slowly;
+`nutritionTargets` gives them 2950–3220 kcal): about 3040 kcal, 140 g of protein, 85 g of fiber, 8.5 g of plant
+omega-3, 6.4 g of lysine, 39 mg of iron, 23.5 mg of zinc, 2040 mg of calcium and 150 µg of iodine, all from food, which
+meets every profile's energy (±10%), protein and those minerals (`source/meal-plan/day-unit-test.ts`). Every all-Easy
+and all-Special day stays within 15% of the middle profile's energy. Food alone leaves vitamin D (5.5 µg of 15), EPA and DHA
+short, and B12 is never counted (the owner's prescription covers it). The iodine comes from 5 g of iodized salt (counted
+at 30 mg/kg, the middle of the WHO's range), which puts the day's sodium near 3 g, above the WHO's 2 g: the guidance
+says so plainly.
+
+### Drawings
+
+Every food and recipe has an original drawing: monochrome, round caps and joins, no text, no gradients, `currentColor`
+for the near side and `FOOD_DRAWING_SOFT` for the far side, so they follow the page's color style. Set
+`--middleground` (and `--middleground-opacity: 1`) to give the far side its own color.
+
+## Application interface
+
+The pages and pieces of application.micaelpires.com, the owner's private training, nutrition and finance application (Finance has its own section below). The
+plan (exercises, program, recipes, foods, guidance, sources) is the same for everyone and renders on the server; the
+owner's records are **end-to-end encrypted on the device** and stream in on the client once opened.
+
+### Privacy
+
+- One account key and its keypairs (`@sharadox/end-to-end-encryption-web-library`), wrapped by a 24-word recovery
+  phrase; one folder key; every record an encrypted item: each day (`{ version: 1, date, training, nutrition, body? }`),
+  the profile, and each recipe photo. Only ciphertext reaches storage (IndexedDB, database `micael-pires-health`).
+- "Keep This Device Unlocked" keeps a device key in the browser, so the phrase isn't asked again there.
+- Set-up can't be skipped: the warning that nobody (Sharadox included) can recover lost words, the words as a text
+  file, "I Understand That Sharadox Can't Recover My Data", and three words typed back.
+- Export (`micael-pires-health/v1`, still encrypted) and Import (the file and its phrase; a changed file is refused).
+  The Data area shows the last export and reminds weekly, and warns that clearing the browser's data without an export
+  loses the records.
+- No key or plaintext is ever written anywhere but memory and the encrypted store; nothing about the owner is sent
+  over the network; no analytics.
+
+### A site using it
+
+The layout wraps the pages in `InterfaceFrame` (the interface's style and notifications) and `HealthDataProvider`
+(the records); each page is `Frame` (the bar, the footer, the language switch) around an area page:
+
+```tsx
+// src/app/[locale]/layout.tsx (inside <body>)
+<InterfaceFrame locale={locale}>
+  <HealthDataProvider locale={locale}>{children}</HealthDataProvider>
+</InterfaceFrame>
+
+// src/app/[locale]/training/page.tsx
+<Frame locale={locale} path="/training">
+  <TrainingPage locale={locale} plan={HEALTH_PLAN} />
+</Frame>
+```
+
+### Areas (`@sharadox/micael-pires-web-library/…`)
+
+| Import           | Export          | Address                               | What it shows                                                                                                                                                  |
+| ---------------- | --------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `today-page`     | `TodayPage`     | `/<locale>`                           | The date, week and phase; the day's sessions set by set (pain and effort, stop guidance at pain 4), the run entry, meals (Easy or Special), habits, nutrients. |
+| `training-page`  | `TrainingPage`  | `/<locale>/training`                  | The week, the phases (and where the owner is), the exercise library by category, guidance, sources.                                                            |
+| `exercise-page`  | `ExercisePage`  | `/<locale>/training/<exercise>`       | The moving drawing and key positions, steps, mistakes, breathing and knees, easier and harder versions, details, the week's doses per phase, progression.      |
+| `nutrition-page` | `NutritionPage` | `/<locale>/nutrition`                 | The daily targets (honest about what food alone rarely reaches), the meal plan, recipes, foods, a seven-day shopping list, guidance, sources.                  |
+| `recipe-page`    | `RecipePage`    | `/<locale>/nutrition/recipe/<recipe>` | Ingredients, steps, why, tips, one serving's nutrition, and the owner's own photo (encrypted).                                                                 |
+| `food-page`      | `FoodPage`      | `/<locale>/nutrition/food/<food>`     | The food, how it is weighed and kept, why, nutrition per 100 g and per portion, the recipes it goes into.                                                      |
+| `progress-page`  | `ProgressPage`  | `/<locale>/progress`                  | Streaks, sessions per week, running and pace, the 10% ramp, nutrients over 7 and 30 days, body (with Add), progressions, pain flags.                           |
+| `finance-page`   | `FinancePage`   | `/<locale>/finance`                   | The owner's investments: overview, holdings, history, taxes, open questions (see Finance below).                                                               |
+| `data-page`      | `DataPage`      | `/<locale>/data`                      | The profile (Edit, Save, Cancel), encryption (export, import, new phrase, device, lock), What We Store, About This Plan, every source.                         |
+
+Every area page takes `locale` (`"en" | "pt"`) and `plan` (`HEALTH_PLAN` from `health-plan-content`); the nutrition,
+recipe and food pages also take `drawings` (`HEALTH_DRAWINGS`), and the exercise, recipe and food pages `identifier`
+(they throw on an unknown one: the route sends it to its not-found page first).
+
+### Records
+
+| Import                 | Export                                                                                                                      | What it is                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `health-data`          | `HealthDataProvider`, `useHealthData`                                                                                       | The records for the pages: status, days, profile, changes shown at once (and undone with a notification if not kept), export, import, photos. |
+| `health-vault`         | `setUpVault`, `unlockVault`, `unlockVaultOnDevice`, `importVault`, `readVaultSummary`, `checkHealthExport`                  | The encryption: keys, items, device unlock, export and import.                                                                                |
+| `health-vault-browser` | `browserVaultApi`                                                                                                           | The vault over IndexedDB and WebCrypto, as the provider uses it.                                                                              |
+| `health-store`         | `createIndexedDatabaseHealthStore`, `createMemoryHealthStore`                                                               | Where the ciphertext is kept (`HealthStore`).                                                                                                 |
+| `vault-error`          | `VaultLockedError`, `VaultReadError`, `VaultImportError`                                                                    | What the vault throws.                                                                                                                        |
+| `health-day`           | `emptyHealthDay`                                                                                                            | A day with nothing recorded (`HealthDay`, `HealthProfile`, `HealthPhoto`, `BodyRecord` in its `type`).                                        |
+| `health-day-change`    | `setSetDone`, `setSetAmount`, `setSessionDone`, `setSessionRating`, `addRun`, `removeRun`, `setMeal`, `setHabit`, `setBody` | Pure changes to a day.                                                                                                                        |
+| `vault-dialog`         | `SetUpDialog`, `UnlockDialog`                                                                                               | Setting up (or replacing, `replacing`) the recovery phrase, and unlocking.                                                                    |
+| `records-gate`         | `RecordsGate`                                                                                                               | Shows its children once the records are open, else a loader, the locked card, the set-up card or why it can't.                                |
+
+### Pieces
+
+`area-shell` (`AreaShell`: the area menu, the page's heading and sentence, the sticky side menu that glides to its
+sections), `frame` (`Frame`; `storage` lists the site's own browser storage, its session cookies, in the cookie panel through PageFrame), `interface-frame` (`InterfaceFrame`), `logo` (`Logo`, the owner's plain logo),
+`session-checklist`, `run-entry`, `meal-checklist`, `habit-checklist`, `coverage-list`, `nutrition-targets`
+(`NutritionTargets`, `rangeText`), `shopping-card`, `exercise-card`, `exercise-progression`, `program-position`,
+`recipe-card`, `food-card`, `recipe-photo`, `plan-drawing` (`PlanPicture`), `nutrient-table`, `guidance-list`,
+`source-list`, `bar-chart`, `line-chart` (charts in the text's color with their numbers written and in a table;
+`BarChart` sizes each slot to its longest label, and `orientation="horizontal"` puts each bar on its own row, label,
+bar, value, for named categories like Finance's By Kind and By Place),
+`body-entry`, `profile-form` (`ProfileFields`, `readProfileForm`), `profile-panel`, `encryption-panel`, `import-card`.
+
+Helpers: `health-plan-content` (`HEALTH_PLAN`, `HEALTH_DRAWINGS`), `health-plan` (its types), `health-area`
+(`HEALTH_AREAS`, `healthArea`), `health-words` (`HEALTH_WORDS` and the name words, English and European Portuguese),
+`word-fill` (`fillWords`), `local-date` (`localDate`), `date-text` (`dateText`), `dose-text` (`amountText`,
+`doseText`), `pace-text` (`durationText`, `paceText`), `exercise-place` (`exercisePlaces`), `image-type`
+(`imageType`, from the bytes), `file-download` (`downloadFile`), `micael-pires-site` (`MICAEL_PIRES_SITE`).
+
+Every titled card and section has a description under its title (`heading-description/unit-test.ts` runs the
+interface's `checkHeadingDescriptions`). Drawings are monochrome `currentColor`.
+
+## The Application in the account system
+
+`application-declaration`: `MICAEL_PIRES_APPLICATION` (account-web-library's `SubApplicationSetUp`), the Micael
+Pires Application (application.micaelpires.com) as a closed sub-Application of the Sharadox Account's
+(`ACCOUNT_APPLICATION.identifier`, `sharadox-web-application`), modeled on Sharadox Calendar:
+
+- identifier `micael-pires-application-web-application`, Role prefix `micael-pires-application` (Index Role
+  `micael-pires-application-index`; the Ban Role `micael-pires-application-ban` and the entry Role
+  `micael-pires-application-entry` come by themselves);
+- Actions `finance` and `health` in every way, `account-key` (create, read) and encrypted-folder-web-library's
+  `FOLDER_ACTIONS` in every way, all permitted by the Index Role, none asking for a recent Authentication;
+- languages `["pt"]` besides English, `closed: true` (only the owner and the accounts holding the entry Role get in),
+  ban exceptions for every `read` (a banned account still reads and exports its data);
+- return addresses: `https://application.micaelpires.com/api/sign-in/complete`,
+  `https://development.application.micaelpires.com/api/sign-in/complete` and the branch pattern
+  `https://*.development.application.micaelpires.com/api/sign-in/complete` (honored only off production).
+
+The account site's seed and the application's deploy step both pass it to `setUpSubApplication`, so the two match:
+
+```ts
+import { MICAEL_PIRES_APPLICATION } from "@sharadox/micael-pires-web-library/application-declaration";
+
+await setUpSubApplication(server, MICAEL_PIRES_APPLICATION);
+```
+
+## Finance
+
+The Finance area of application.micaelpires.com: the owner's investments dashboard, beside Health (the sixth area,
+`/<locale>/finance`, between Progress and Data). Only the owner may open it. The figures are one FinanceSummary JSON
+(`finance-summary/type`: decimals as strings, euros, no addresses), **end-to-end encrypted** as the one item of the
+owner's "Finance" folder (`@sharadox/end-to-end-encryption-web-library`): the import writes it as an
+artificial-intelligence Access, the folder's key wrapped to the owner's account too, and the browser decrypts it with
+the unlocked account's keys. The server stores ciphertext only.
+
+### The page
+
+```tsx
+"use client";
+// src/app/[locale]/finance/finance-view.tsx in the site
+import { FinancePage } from "@sharadox/micael-pires-web-library/finance-page";
+import { folderFinanceSource } from "@sharadox/micael-pires-web-library/finance-folder-source";
+import { sampleFinanceSource } from "@sharadox/micael-pires-web-library/finance-sample-source";
+
+const source = development ? sampleFinanceSource : folderFinanceSource({ address: window.location.origin, identity });
+<Frame locale={locale} path="/finance">
+  <FinancePage locale={locale} source={source} unlock={<UnlockButton />} />
+</Frame>;
+```
+
+`FinancePage` props: `locale` (`"en" | "pt"`), `source` (a `FinanceSource`), `unlock` (the site's unlock action,
+shown when the source is locked), `prices` (a `FinancePriceSource`, `browserFinancePrices` by default). Keep `source`
+the same object between renders (`useMemo`): a new one reads again.
+
+Its sections, each with the sentence under its title: **Overview** (invested net, value now, all-time result = value
+now + withdrawn − deposited, the realized part; the value by kind and by place as charts with their numbers in a
+table; where the prices come from), **Holdings** (a sortable table: asset, place and its kind, network, quantity,
+cost, value, result, share), **History** (a table of every transaction, twenty to a page, filtered by year, kind,
+place and asset, sorted across every page), **Taxes** (Portugal year by year, category G: crypto held under 365 days
+taxable at 28% or by aggregation, Annex G; 365 days or more exempt but declared, Annex G1; shares and dividends; an
+estimate at 28%; anything not declared yet with a calm "Not Declared Yet" badge and a plain note to talk to an
+accountant; not tax advice), **Open Questions** (one card each). Every card shows at once and its values stream in;
+the owner's figures carry the End-to-End Encrypted badge, the sample's a Sample Data badge; locked ("Your Data Is
+Locked" with the unlock action), empty ("Nothing Imported Yet", with what the import does) and unreadable each say so.
+
+### Prices
+
+`finance-price`: `createFinancePriceSource({ fetch?, now? })` and the browser's one `browserFinancePrices`, over
+CoinGecko's free public simple-price endpoint (no key, no cookies, no referrer). Every request asks for
+`PRICE_PADDING_IDS` (about fifty of the largest coins) together with the holdings' ids, sorted, so it never singles out
+what the owner holds; at most one request a minute (`PRICE_WAIT_MILLISECONDS`); prices in memory only. A failed request
+gives `status: "unavailable"` with the last known prices and their time (`at`), shown as "Prices Unavailable". Stocks
+and ETFs show their last known price and its day from the summary. `finance-price-watch`'s `useFinancePrices(source,
+ids)` reads at once and every minute.
+
+### Sources
+
+| Import                  | Export                                                       | What it is                                                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `finance-source/type`   | `FinanceSource`, `FinanceLoad`                               | `load(): Promise<{ state: "locked" } \| { state: "empty" } \| { state: "ready"; summary }>` (it throws when the figures can't be read), and `sample?: boolean`.                |
+| `finance-sample-source` | `sampleFinanceSource`                                        | Made-up figures (`finance-sample-summary`'s `SAMPLE_FINANCE_SUMMARY`), marked `sample`: for development only.                                                                  |
+| `finance-folder-source` | `folderFinanceSource({ address, identity, token?, fetch? })` | The Finance folder's one item through the folder client (`identity` null: locked), checked by `checkFinanceSummary`; an item failing its signature or encryption check throws. |
+| `finance-folder`        | `FINANCE_FOLDER_METADATA`, `isFinanceFolder`                 | The folder's metadata, `{ name: "Finance" }`.                                                                                                                                  |
+
+### Checks
+
+- `finance-summary-check`: `checkFinanceSummary(value)` checks version 2 and every field (decimals, dates, kinds,
+  identifiers; each tax year's status is the one its declaration lines give, and every line's `blockedBy` names an
+  open question; declaration lines, source documents and open questions have exactly the fields their kind's shape
+  gives, `DECLARATION_LINE_SHAPES` (`finance-declaration-shape`), `SOURCE_DOCUMENT_SHAPES`
+  (`finance-source-document-shape`) and `OPEN_QUESTION_SHAPES` (`finance-open-question-shape`), so an unknown source
+  kind, a missing place or a leftover sentence such as `description` is refused) and refuses anything that looks like
+  a credential, throwing a `FinanceSummaryError` (`finance-summary-error`) whose message names only the JSON path and
+  the reason (`$.openQuestions[0].asset: looks like an address, a key, an account number or a transaction id`).
+- `sensitive-string-check`: `findSensitiveString(value)`: the path of the first string that looks like a wallet
+  address (Bitcoin, bech32, Ethereum, Solana, Tron…), an extended key (xpub, zpub, xprv…), an IBAN or account number,
+  or an exchange's transaction id, alone or inside a sentence; a key that looks like one is named by its parent
+  (`$.wallets (a key)`). Decimal fields (`quantity`, `…Eur`) must hold a plain decimal; a long hexadecimal hash is
+  allowed only as a record's own `id` (the export's hashed record ids).
+
+### Logic
+
+`finance-decimal` (`addDecimals`, `subtractDecimals`, `compareDecimals`, `centsOf`, `productCents`: exact, on
+`@sharadox/money-web-library`'s decimals, never floats), `finance-valuation` (`valueHoldings`, `financeTotals`,
+`splitByKind`, `splitByPlace`, in whole cents), `finance-tax-year` (`taxYearViews`: status, filing window, `late`, `inProgress`, nets and
+the 28% estimate), `finance-question-anchor` (`openQuestionAnchor`), `finance-transaction-filter`
+(`filterTransactions`, `sortTransactions`, `transactionChoices`), `finance-open-question` (`listOpenQuestions`),
+`finance-text` (`euroText`, `priceText`, `quantityText`, `shareText`, `timeText`, `placeName`),
+`finance-declaration-text` (`declarationLineText`), `finance-source-document-text` (`sourceDocumentText`),
+`finance-open-question-text` (`openQuestionText`: title and detail), `finance-words`
+(`FINANCE_WORDS` and the name words, English and European Portuguese). Pieces: `finance-overview`,
+`finance-holding-table`, `finance-history`, `finance-tax-list`, `finance-declaration-table`, `finance-question-list`,
+`finance-state-card`.
+
+### Taxes: the declaration helper
+
+Each tax year (`FinanceTaxYear`) carries its `status` (`ready`, `blocked`, `nothing-to-declare`) and its
+`declaration`: one `FinanceDeclarationLine` per thing to declare on the IRS Modelo 3, with its `annex` (`G1`, `J`…),
+`table` (quadro: `7`, `9.4A`, `9.2A`, `9.2B`, `8A`, `11`), `field` (code: `G01`, `G20`, `G30`, `E11`), the Table X
+country codes (`sourceCountry`, `counterpartCountry`), each left out where it is still to confirm, the `figures` to
+type in (realization, acquisition, expenses, net income, gross income, tax paid abroad), how many rows (`entries`),
+the `sourceDocuments`, the open questions it waits on (`blockedBy`), and `confirm: true` (an accountant confirms
+every line). The export sends data only, never a sentence: a line says what it is through its `kind`, its `place` (the
+platform sold on, paid through, or the account; every kind but income paid in crypto and crypto sent somewhere
+unknown) and, where a kind covers several things, its `subject` (`shares`, `funds`, `futures`,
+`contracts-for-difference`, `contract-for-difference-payments`, `interest`, `staking`); a source document is
+`{ kind, place?, year }` (`ledger`, `ledger-export`, `transaction-history`, `account-statement` with their platform;
+`blockchain-history`, `manual-entries`, `tax-report` without); an open question is `{ identifier, kind, place?,
+channel?, date?, asset?, quantity?, amountEur? }` (`unknown-origin`, `unknown-destination`, `price-unknown`,
+`open-position-value`; channel `pay` or `merchant-pay`). The library writes every sentence and name from that data in
+English and European Portuguese (`declarationLineText`, `sourceDocumentText`, `openQuestionText`). Every year a foreign
+account (an exchange or a broker abroad) was open has that account's `foreign-account` line (Annex J, table 11), from
+the first year with activity to the export's year. `FinanceDeclarationTable` lists a year's lines with a copy button per figure, giving
+it as the Portal das Finanças takes it (`185,20`), and links each blocker to its Open Questions card
+(`#open-question-<identifier>`). A past year whose filing window (1 April to 30 June of the next year) has closed gets
+a calm note: it can still be declared, late, with an accountant.
+
+### The import
+
+`micael-pires-finance-import` (the package's `bin`; `finance-import`'s `runFinanceImport` in code) reads a
+FinanceSummary JSON from STDIN (what micael-pires-investment's `finance-export` writes), checks it with
+`checkFinanceSummary` (an address makes it exit 1 naming only the JSON path), and writes it as the Finance folder's
+one item: the first run makes the folder (its key wrapped to the owner's account by the folder client, as for every
+folder an Access makes), later runs replace the item. It prints only counts
+(`{"folder":"created","holdings":8,"platforms":6,"transactions":35,"taxYears":6,"openQuestions":3}`). Its three
+settings come from the environment only, through `sharadox with-credentials`, never arguments or files:
+`MICAEL_PIRES_APPLICATION_ADDRESS`, `MICAEL_PIRES_FINANCE_IMPORT_TOKEN` (the artificial-intelligence Access token) and
+`END_TO_END_ENCRYPTION_PRIVATE_KEY` (the agent's keys, handed to end-to-end-encryption-web-library's `readAgentKeys` from the environment, so no key file is ever read).
+
+```sh
+finance-export | sharadox with-credentials micael-pires-finance-import
+```
+
+## Install
+
+```sh
+pnpm add -D @sharadox/micael-pires-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/micael-pires-web-library.
+
+### `@sharadox/micael-pires-web-library/agility-exercise-list`
+
+- `AGILITY_EXERCISES: readonly TrainingExercise[]`: The agility exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/application-declaration`
+
+- `MICAEL_PIRES_APPLICATION: SubApplicationSetUp`: The Micael Pires Application (application.micaelpires.com) in the Sharadox account system: a sub-Application of the Sharadox Account's (`ACCOUNT_APPLICATION`), modeled on Sharadox Calendar.
+
+### `@sharadox/micael-pires-web-library/area-shell`
+
+- `AreaShell(properties: AreaShellProperties): Element`: The application's areas across the top (Today, Training, Nutrition, Progress, Finance, Data) and the open area as one page: its heading, the sentence saying what it is for, and its sections, with a side menu (sticky beside them; across, on phones) that glides to each, even in the middle of another glide, and marks the one being read as the page scrolls.
+- `interface AreaShellProperties`
+
+### `@sharadox/micael-pires-web-library/bar-chart`
+
+- `BarChart(properties: BarChartProperties): Element`: A bar chart in the text's own color (so light and dark alike), each bar with its value written on top and its label under it, an optional dashed reference behind each bar, and the same numbers in a table for screen readers.
+- `type ChartBar = unknown`: One bar: its label under it, its value, the value in words shown on it, and an optional reference drawn behind.
+- `interface BarChartProperties`
+
+### `@sharadox/micael-pires-web-library/body-entry`
+
+- `BodyEntry(properties: BodyEntryProperties): Element`: The form that adds a body measurement for a day (today unless another is chosen): weight, waist and resting heart rate, any of them.
+- `interface BodyEntryProperties`
+
+### `@sharadox/micael-pires-web-library/cardio-exercise-list`
+
+- `CARDIO_EXERCISES: readonly TrainingExercise[]`: The cardio exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/core-exercise-list`
+
+- `CORE_EXERCISES: readonly TrainingExercise[]`: The core exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/coverage-list`
+
+- `CoverageList(properties: CoverageListProperties): Element`: How much of each daily target a day (or the average day) reached: the amount against the target, a bar, and the honest notes: vitamin B12 covered by the prescription (never counted from food), choline undercounted by the food tables, sodium above the reference calmly explained, and the nutrients hard from food alone shown as information ("ask your doctor about a blood test"), never as a push to buy anything.
+- `interface CoverageListProperties`
+
+### `@sharadox/micael-pires-web-library/data-page`
+
+- `DataPage(properties: DataPageProperties): Element`: The Data area: the owner's profile (Edit, Save, Cancel), the encryption controls (export, import, a new recovery phrase, this device, lock), What We Store (field by field, how each is kept), About This Plan and every source.
+- `interface DataPageProperties`
+
+### `@sharadox/micael-pires-web-library/date-text`
+
+- `dateText(date: string, locale: HealthLocale, options?: DateTimeFormatOptions): string`: A `yyyy-mm-dd` date in words, in the reader's language, without any time zone shift.
+
+### `@sharadox/micael-pires-web-library/dose-text`
+
+- `amountText(amount: number | readonly [number, number], measure: Measure, locale: HealthLocale): string`: An amount in its measure: "8–12 reps", "30 s", "400 m".
+- `doseText(dose: Dose, measure: Measure, perSide: boolean, locale: HealthLocale): string`: A dose in words: sets × amount, each side, the rest between sets, the repetitions in reserve and the share of a walk–run spent running, joined by " · ".
+
+### `@sharadox/micael-pires-web-library/encryption-panel`
+
+- `EncryptionPanel(properties: EncryptionPanelProperties): Element`: Everything about how the owner's records are kept: the warning that they live in this browser, the last export (with a reminder once a week has passed, or when there has been none), Export, Keep This Device Unlocked, a New Recovery Phrase (the same careful steps as the first) and Lock This Device; below, Import, which works locked too.
+- `interface EncryptionPanelProperties`
+
+### `@sharadox/micael-pires-web-library/exercise`
+
+- `type TrainingLocale = "en" | "pt"`: The languages of the owner's plan: American English and European Portuguese.
+- `type TrainingText = Translated<TrainingLocale>`: Text in both languages of the plan.
+- `type TrainingExercise = Exercise<TrainingLocale> & { sources?: readonly string[] }`: An exercise of the owner's plan: the training library's `Exercise`, plus the studies it leans on (identifiers of `TRAINING_SOURCES`, from `@sharadox/micael-pires-web-library/training-source`).
+
+### `@sharadox/micael-pires-web-library/exercise-card`
+
+- `ExerciseCard(properties: ExerciseCardProperties): Element`: One exercise of the library: its moving drawing, title, description, what it builds, its main muscles, and a link to its page.
+- `interface ExerciseCardProperties`
+
+### `@sharadox/micael-pires-web-library/exercise-list`
+
+- `EXERCISES: readonly TrainingExercise[]`: Every exercise of the plan, group after group: warm-up, push, pull, legs, core, mobility, cardio and agility.
+
+### `@sharadox/micael-pires-web-library/exercise-page`
+
+- `ExercisePage(properties: ExercisePageProperties): Element`: One exercise's own page: its big moving drawing and its key positions still (the still ones only, for visitors who prefer less motion), the steps, the usual mistakes, breathing and the knee note, the easier and harder versions (linking each other), what it builds, the muscles and what it needs, where it is in the week with its dose in each phase, the owner's progression in it (once the records are open) and its sources.
+- `interface ExercisePageProperties`
+
+### `@sharadox/micael-pires-web-library/exercise-place`
+
+- `type ExercisePlace = unknown`: One place of an exercise in the week: its day, session and block, and its dose in each phase that does it.
+- `exercisePlaces(program: Program<Locale>, exercise: string): ExercisePlace<Locale>[]`: Every place an exercise appears in a program's week, in order, with its dose per phase (phases where it has no sets are left out, and so is a place no phase uses).
+
+### `@sharadox/micael-pires-web-library/exercise-progression`
+
+- `ExerciseProgression(properties: ExerciseProgressionProperties): Element`: The owner's progression in one exercise, from their encrypted records: the most done in one set on each day it was trained, newest first, each new best marked.
+- `interface ExerciseProgressionProperties`
+
+### `@sharadox/micael-pires-web-library/exercise/ankle-rock`
+
+- `ANKLE_ROCK: TrainingExercise`: Ankle rocks: half kneeling, rocking the front knee forward over the toes with the heel down, to free the ankle before squats and runs.
+
+### `@sharadox/micael-pires-web-library/exercise/archer-push-up`
+
+- `ARCHER_PUSH_UP: TrainingExercise`: The archer push-up: lowering over one bent arm while the other stays straight, toward a one-arm push-up.
+
+### `@sharadox/micael-pires-web-library/exercise/arm-circle`
+
+- `ARM_CIRCLE: TrainingExercise`: Arm circles: big, slow circles with straight arms, forward and then backward, to warm the shoulders.
+
+### `@sharadox/micael-pires-web-library/exercise/bear-crawl-hold`
+
+- `BEAR_CRAWL_HOLD: TrainingExercise`: The bear crawl hold: on hands and toes with the knees hovering just off the floor.
+
+### `@sharadox/micael-pires-web-library/exercise/bird-dog`
+
+- `BIRD_DOG: TrainingExercise`: The bird dog: on hands and knees, reaching an arm and the opposite leg long while the back stays still.
+
+### `@sharadox/micael-pires-web-library/exercise/bodyweight-squat`
+
+- `BODYWEIGHT_SQUAT: TrainingExercise`: The bodyweight squat: hips back and down, then up, with nothing behind you.
+
+### `@sharadox/micael-pires-web-library/exercise/box-squat`
+
+- `BOX_SQUAT: TrainingExercise`: The box squat: sitting back to touch a chair and standing up again.
+
+### `@sharadox/micael-pires-web-library/exercise/boxer-shuffle`
+
+- `BOXER_SHUFFLE: TrainingExercise`: The boxer's step: moving forward and back in a boxing stance with small gliding steps, never crossing the feet and never jumping.
+
+### `@sharadox/micael-pires-web-library/exercise/brisk-walk`
+
+- `BRISK_WALK: TrainingExercise`: Brisk walk: walking fast enough to breathe harder but still talk, the gentlest way to build the heart and lungs.
+
+### `@sharadox/micael-pires-web-library/exercise/calf-raise`
+
+- `CALF_RAISE: TrainingExercise`: The calf raise on a step: rise onto the balls of both feet and lower the heels below the step, slowly.
+
+### `@sharadox/micael-pires-web-library/exercise/cat-cow`
+
+- `CAT_COW: TrainingExercise`: Cat-cow: on hands and knees, the spine rounds up and then arches down, slowly, to wake up the back.
+
+### `@sharadox/micael-pires-web-library/exercise/chair-dip`
+
+- `CHAIR_DIP: TrainingExercise`: The chair dip: lowering and pushing up with the hands on a chair behind, for the triceps.
+
+### `@sharadox/micael-pires-web-library/exercise/childs-pose`
+
+- `CHILDS_POSE: TrainingExercise`: Child's pose: kneeling, sitting back toward the heels with the arms stretched forward, a restful stretch for the back, hips and shoulders.
+
+### `@sharadox/micael-pires-web-library/exercise/clamshell`
+
+- `CLAMSHELL: TrainingExercise`: The clamshell: lying on the side with bent knees and opening the top knee like a shell, to wake up the glutes that keep the knees from caving in.
+
+### `@sharadox/micael-pires-web-library/exercise/copenhagen-plank`
+
+- `COPENHAGEN_PLANK: TrainingExercise`: The Copenhagen plank, short lever: a side plank with the top knee resting on a chair seat.
+
+### `@sharadox/micael-pires-web-library/exercise/couch-stretch`
+
+- `COUCH_STRETCH: TrainingExercise`: Couch stretch: kneeling with the back shin up a wall, the strongest stretch for the front of the hip and thigh, which long sitting shortens.
+
+### `@sharadox/micael-pires-web-library/exercise/dead-bug`
+
+- `DEAD_BUG: TrainingExercise`: The dead bug: lying on the back, reaching an arm and the opposite leg away while the lower back stays down.
+
+### `@sharadox/micael-pires-web-library/exercise/diamond-push-up`
+
+- `DIAMOND_PUSH_UP: TrainingExercise`: The diamond push-up: a push-up with the hands close together, the hardest on the triceps.
+
+### `@sharadox/micael-pires-web-library/exercise/door-frame-row`
+
+- `DOOR_FRAME_ROW: TrainingExercise`: The door-frame row: holding the edge of a door frame with one hand and rowing the body toward it.
+
+### `@sharadox/micael-pires-web-library/exercise/door-towel-row`
+
+- `DOOR_TOWEL_ROW: TrainingExercise`: The door towel row: a towel looped around the handles of a closed, locked door, leaning back and rowing the body toward it.
+
+### `@sharadox/micael-pires-web-library/exercise/downward-dog`
+
+- `DOWNWARD_DOG: TrainingExercise`: Downward dog: hands and feet on the floor, hips high, a stretch for the calves, hamstrings, back and shoulders.
+
+### `@sharadox/micael-pires-web-library/exercise/easy-run`
+
+- `EASY_RUN: TrainingExercise`: Easy run: continuous running at a talking pace, the base of endurance for life and for sport.
+
+### `@sharadox/micael-pires-web-library/exercise/elevated-pike-push-up`
+
+- `ELEVATED_PIKE_PUSH_UP: TrainingExercise`: The elevated pike push-up: a pike push-up with the feet on a chair, nearer to a handstand push-up.
+
+### `@sharadox/micael-pires-web-library/exercise/front-plank`
+
+- `FRONT_PLANK: TrainingExercise`: The front plank: holding a straight body on the forearms and toes.
+
+### `@sharadox/micael-pires-web-library/exercise/glute-bridge`
+
+- `GLUTE_BRIDGE: TrainingExercise`: The glute bridge: lying on your back, lift your hips by squeezing your glutes.
+
+### `@sharadox/micael-pires-web-library/exercise/hamstring-floss`
+
+- `HAMSTRING_FLOSS: TrainingExercise`: Hamstring floss: lying on the back holding behind one thigh, the knee straightens and bends slowly, moving the hamstrings and the nerve behind them without long passive pulling.
+
+### `@sharadox/micael-pires-web-library/exercise/hill-walk`
+
+- `HILL_WALK: TrainingExercise`: Hill walk: walking briskly up a gentle hill, which raises the heart rate like running with far less impact.
+
+### `@sharadox/micael-pires-web-library/exercise/hip-circle`
+
+- `HIP_CIRCLE: TrainingExercise`: Hip circles: hands on the hips, drawing slow, wide circles with the pelvis to warm the hips and lower back.
+
+### `@sharadox/micael-pires-web-library/exercise/hip-switch`
+
+- `HIP_SWITCH: TrainingExercise`: The 90/90 hip switch: seated with both knees bent at right angles, the knees swing from one side to the other, turning each hip in and out.
+
+### `@sharadox/micael-pires-web-library/exercise/hip-thrust`
+
+- `HIP_THRUST: TrainingExercise`: The hip thrust: a glute bridge with the upper back on a sofa or a sturdy chair, so the hips travel further and the glutes work harder.
+
+### `@sharadox/micael-pires-web-library/exercise/hollow-hold`
+
+- `HOLLOW_HOLD: TrainingExercise`: The hollow hold: lying on the back with shoulders and legs lifted, the lower back pressed down.
+
+### `@sharadox/micael-pires-web-library/exercise/incline-push-up`
+
+- `INCLINE_PUSH_UP: TrainingExercise`: The incline push-up: a push-up with the hands on a sturdy table, between the wall and the floor.
+
+### `@sharadox/micael-pires-web-library/exercise/knee-push-up`
+
+- `KNEE_PUSH_UP: TrainingExercise`: The knee push-up: a push-up from the knees, a shorter lever than the full push-up.
+
+### `@sharadox/micael-pires-web-library/exercise/knee-to-wall`
+
+- `KNEE_TO_WALL: TrainingExercise`: Knee to wall: the front knee glides toward a wall with the heel down, to train ankle bend (dorsiflexion), which squats, lunges, stairs and running all need.
+
+### `@sharadox/micael-pires-web-library/exercise/lateral-shuffle`
+
+- `LATERAL_SHUFFLE: TrainingExercise`: The lateral shuffle: quick side steps in a low athletic stance, feet never touching, the first change of direction a boxer or any sport needs.
+
+### `@sharadox/micael-pires-web-library/exercise/leg-swing`
+
+- `LEG_SWING: TrainingExercise`: Leg swings: one leg swinging forward and back like a pendulum, a hand on a wall, to loosen the hips before running and leg days.
+
+### `@sharadox/micael-pires-web-library/exercise/marching`
+
+- `MARCHING: TrainingExercise`: Marching on the spot: knees up, arms swinging, the gentlest way to warm the body before training.
+
+### `@sharadox/micael-pires-web-library/exercise/neck-mobility`
+
+- `NECK_MOBILITY: TrainingExercise`: Neck mobility: chin tucks, gentle nods, turns and half circles that ease a neck held still in front of a screen.
+
+### `@sharadox/micael-pires-web-library/exercise/nordic-hamstring-curl`
+
+- `NORDIC_HAMSTRING_CURL: TrainingExercise`: The Nordic hamstring curl: kneeling with the feet anchored, lean forward as slowly as you can.
+
+### `@sharadox/micael-pires-web-library/exercise/one-arm-table-row`
+
+- `ONE_ARM_TABLE_ROW: TrainingExercise`: The one-arm table row: the table row with one hand, which doubles the load on the working side.
+
+### `@sharadox/micael-pires-web-library/exercise/open-book-rotation`
+
+- `OPEN_BOOK_ROTATION: TrainingExercise`: Open book: lying on one side with the knees bent, the top arm opens like a book cover to turn the upper back.
+
+### `@sharadox/micael-pires-web-library/exercise/pike-push-up`
+
+- `PIKE_PUSH_UP: TrainingExercise`: The pike push-up: hips high, pressing the head toward the floor to train the shoulders overhead.
+
+### `@sharadox/micael-pires-web-library/exercise/plank-shoulder-tap`
+
+- `PLANK_SHOULDER_TAP: TrainingExercise`: The plank shoulder tap: a high plank, touching each shoulder in turn without letting the hips sway.
+
+### `@sharadox/micael-pires-web-library/exercise/prone-y-t-w-raise`
+
+- `PRONE_Y_T_W_RAISE: TrainingExercise`: The prone Y-T-W raise: lying face down and lifting the arms in the shapes of a Y, a T and a W, for the small muscles that hold the shoulder blades.
+
+### `@sharadox/micael-pires-web-library/exercise/pseudo-planche-lean`
+
+- `PSEUDO_PLANCHE_LEAN: TrainingExercise`: The pseudo-planche lean: a plank with the shoulders leaning past the hands, for strong shoulders and straight arms.
+
+### `@sharadox/micael-pires-web-library/exercise/push-up`
+
+- `PUSH_UP: TrainingExercise`: The push-up: a moving plank that trains the chest, shoulders and triceps with the whole trunk braced.
+
+### `@sharadox/micael-pires-web-library/exercise/reverse-crunch`
+
+- `REVERSE_CRUNCH: TrainingExercise`: The reverse crunch: lying on the back, curling the hips off the floor toward the chest.
+
+### `@sharadox/micael-pires-web-library/exercise/reverse-lunge`
+
+- `REVERSE_LUNGE: TrainingExercise`: The reverse lunge: step back into a lunge and return.
+
+### `@sharadox/micael-pires-web-library/exercise/reverse-snow-angel`
+
+- `REVERSE_SNOW_ANGEL: TrainingExercise`: The reverse snow angel: lying face down and sweeping the hovering arms from the hips to overhead and back.
+
+### `@sharadox/micael-pires-web-library/exercise/rope-free-skipping`
+
+- `ROPE_FREE_SKIPPING: TrainingExercise`: Skipping without a rope: tiny, quiet hops on the balls of the feet while the wrists turn an imaginary rope; a harder, later option, in short bouts.
+
+### `@sharadox/micael-pires-web-library/exercise/shadow-boxing`
+
+- `SHADOW_BOXING: TrainingExercise`: Shadow boxing: boxing stance, guard, jab and cross thrown at the air, with light footwork, in timed rounds.
+
+### `@sharadox/micael-pires-web-library/exercise/side-lying-hip-abduction`
+
+- `SIDE_LYING_HIP_ABDUCTION: TrainingExercise`: Side-lying hip abduction: lying on your side, lift the top leg toward the ceiling.
+
+### `@sharadox/micael-pires-web-library/exercise/side-plank`
+
+- `SIDE_PLANK: TrainingExercise`: The side plank: holding a straight body on one forearm and the side of the feet.
+
+### `@sharadox/micael-pires-web-library/exercise/single-leg-calf-raise`
+
+- `SINGLE_LEG_CALF_RAISE: TrainingExercise`: The single-leg calf raise on a step: the calf raise on one foot, slow both ways.
+
+### `@sharadox/micael-pires-web-library/exercise/single-leg-glute-bridge`
+
+- `SINGLE_LEG_GLUTE_BRIDGE: TrainingExercise`: The single-leg glute bridge: the glute bridge on one foot, the other leg held out.
+
+### `@sharadox/micael-pires-web-library/exercise/single-leg-romanian-deadlift`
+
+- `SINGLE_LEG_ROMANIAN_DEADLIFT: TrainingExercise`: The single-leg Romanian deadlift: balance on one leg and hinge forward at the hip, the other leg reaching back.
+
+### `@sharadox/micael-pires-web-library/exercise/sliding-leg-curl`
+
+- `SLIDING_LEG_CURL: TrainingExercise`: The sliding leg curl: in a bridge, heels on a towel on a smooth floor, slide the feet out and pull them back in.
+
+### `@sharadox/micael-pires-web-library/exercise/split-squat`
+
+- `SPLIT_SQUAT: TrainingExercise`: The split squat: feet staggered, lower straight down and come back up, without stepping.
+
+### `@sharadox/micael-pires-web-library/exercise/step-up`
+
+- `STEP_UP: TrainingExercise`: The step-up: one foot on a low step, stand up onto it and step down with control.
+
+### `@sharadox/micael-pires-web-library/exercise/strides`
+
+- `STRIDES: TrainingExercise`: Strides: short, smooth accelerations to about 80% of top speed, which teach fast, relaxed running without the strain of sprints.
+
+### `@sharadox/micael-pires-web-library/exercise/superman`
+
+- `SUPERMAN: TrainingExercise`: The superman: lying face down and lifting the arms, chest and legs together, for the muscles along the back.
+
+### `@sharadox/micael-pires-web-library/exercise/supported-deep-squat`
+
+- `SUPPORTED_DEEP_SQUAT: TrainingExercise`: Supported deep squat: holding a table, sinking slowly into a deep squat and resting there, to keep the hips, knees and ankles able to reach the floor.
+
+### `@sharadox/micael-pires-web-library/exercise/table-row`
+
+- `TABLE_ROW: TrainingExercise`: The table row (inverted row): lying under a sturdy table and pulling the chest up to its edge, the main pulling exercise of a home without a bar.
+
+### `@sharadox/micael-pires-web-library/exercise/table-scapular-pull`
+
+- `TABLE_SCAPULAR_PULL: TrainingExercise`: The table scapular pull: hanging under a table with straight arms and lifting the chest a little by squeezing the shoulder blades together, the first step toward the table row.
+
+### `@sharadox/micael-pires-web-library/exercise/tibialis-raise`
+
+- `TIBIALIS_RAISE: TrainingExercise`: The tibialis raise: back against the wall, feet forward, lift the toes toward the shins.
+
+### `@sharadox/micael-pires-web-library/exercise/towel-biceps-curl-isometric`
+
+- `TOWEL_BICEPS_CURL_ISOMETRIC: TrainingExercise`: The towel biceps curl hold: standing on a towel and curling its ends up against it without moving.
+
+### `@sharadox/micael-pires-web-library/exercise/towel-isometric-pull`
+
+- `TOWEL_ISOMETRIC_PULL: TrainingExercise`: The towel isometric pull: sitting with a towel around the soles of the feet and rowing it as hard as possible without moving.
+
+### `@sharadox/micael-pires-web-library/exercise/towel-shoulder-dislocate`
+
+- `TOWEL_SHOULDER_DISLOCATE: TrainingExercise`: Towel shoulder dislocate: holding a towel wide with straight arms, the arms sweep from the front of the hips over the head to behind the back, a full turn of the shoulders.
+
+### `@sharadox/micael-pires-web-library/exercise/walk-run`
+
+- `WALK_RUN: TrainingExercise`: Walk–run: short stretches of easy running between walking breaks, the safest way back into running.
+
+### `@sharadox/micael-pires-web-library/exercise/wall-push-up`
+
+- `WALL_PUSH_UP: TrainingExercise`: The wall push-up: the gentlest push-up, standing and pressing away from a wall.
+
+### `@sharadox/micael-pires-web-library/exercise/wall-sit`
+
+- `WALL_SIT: TrainingExercise`: The wall sit: back flat on a wall, knees bent, held still.
+
+### `@sharadox/micael-pires-web-library/exercise/wide-push-up`
+
+- `WIDE_PUSH_UP: TrainingExercise`: The wide push-up: a push-up with the hands set wide, putting more of the work on the chest.
+
+### `@sharadox/micael-pires-web-library/exercise/worlds-greatest-stretch`
+
+- `WORLDS_GREATEST_STRETCH: TrainingExercise`: The world's greatest stretch: a long lunge with one hand down and the other arm turning up to the ceiling, a hip, hamstring and upper-back opener in one flow.
+
+### `@sharadox/micael-pires-web-library/exercise/wrist-mobility`
+
+- `WRIST_MOBILITY: TrainingExercise`: Wrist mobility: on hands and knees, rocking gently over the hands to keep the wrists supple for typing and push-ups.
+
+### `@sharadox/micael-pires-web-library/figure-bound`
+
+- `figureBound(pose: Pose, facing: "right" | "left"): FigureBound`: The box around a posed figure: every joint (toes included) and the whole circle of the head, so a test can check that a drawing stays inside its 100 × 100 frame and stands on the floor (its `bottom` at y 90).
+- `type FigureBound = unknown`: The box around a posed figure, in the drawing's coordinates (y grows downward).
+
+### `@sharadox/micael-pires-web-library/file-download`
+
+- `downloadFile(name: string, text: string, type: string): void`: Saves a text as a file on the device (the browser's download), without sending it anywhere.
+
+### `@sharadox/micael-pires-web-library/finance-decimal`
+
+- `addDecimals(...texts: readonly string[]): string`: The exact sum of decimal texts (quantities of a coin, euros), never through floats.
+- `subtractDecimals(from: string, amount: string): string`: The exact difference of two decimal texts.
+- `compareDecimals(first: string, second: string): -1 | 0 | 1`: How two decimal texts compare: -1, 0 or 1.
+- `centsOf(text: string): number`: Euros written as a decimal text, in whole cents, rounded half up once.
+- `productCents(quantity: string, price: string): number`: A quantity times a price in euros, in whole cents, rounded half up once, exact for tiny prices and long quantities.
+
+### `@sharadox/micael-pires-web-library/finance-declaration-shape`
+
+- `type FinanceDeclarationShape = unknown`: What a kind of declaration line carries: whether it names its place, and the subjects it takes (none: no subject).
+- `DECLARATION_LINE_SHAPES: Readonly<Record<FinanceDeclarationKind, FinanceDeclarationShape>>`: Each kind of declaration line's shape: every kind names its platform but income paid in crypto (often from several wallets) and crypto sent somewhere unknown; shares and funds sold, derivatives and income paid in crypto say what exactly with a subject.
+
+### `@sharadox/micael-pires-web-library/finance-declaration-table`
+
+- `FinanceDeclarationTable(properties: FinanceDeclarationTableProperties): Element`: One year's declaration lines as a table (cards on a phone): where each goes on the Modelo 3 (annex, table, code, countries; "to confirm" where the record can't say), what it is, with its "Accountant to Confirm" badge, the figures to type in, each with a copy button giving it as the Portal das Finanças takes it ("185,20"), the documents behind them, and the open questions it waits on, each a link to its card.
+- `interface FinanceDeclarationTableProperties`
+
+### `@sharadox/micael-pires-web-library/finance-declaration-text`
+
+- `declarationLineText(line: FinanceDeclarationLine, locale: HealthLocale): string`: The sentence saying what a declaration line is and anything particular about it, in the page's language, written from its data alone (its kind, subject and place): the export sends no sentence.
+
+### `@sharadox/micael-pires-web-library/finance-folder`
+
+- `FINANCE_FOLDER_METADATA: { name: "Finance" }`: The Finance folder's metadata: the import makes it with this, the area finds it by it.
+- `isFinanceFolder(properties: { metadata: unknown }): boolean`: Whether a folder is the Finance folder (its decrypted metadata names it so).
+
+### `@sharadox/micael-pires-web-library/finance-folder-source`
+
+- `folderFinanceSource(properties: FolderFinanceSourceOptions): FinanceSource`: The owner's figures from the Finance folder: its one item, decrypted on the device with the unlocked account's keys (end-to-end-encryption-web-library's folder client) and checked against the contract (`checkFinanceSummary`, which refuses unknown versions and anything that looks like an address).
+- `type FolderFinanceSourceOptions = unknown`
+
+### `@sharadox/micael-pires-web-library/finance-history`
+
+- `FinanceHistory(properties: FinanceHistoryProperties): Element`: The History: every transaction in a table, newest first, twenty to a page, filtered by year, kind, place and asset (the choices come from the transactions there are) and sorted by any column across every page.
+- `interface FinanceHistoryProperties`
+
+### `@sharadox/micael-pires-web-library/finance-holding-table`
+
+- `FinanceHoldingTable(properties: FinanceHoldingTableProperties): Element`: The Holdings table: one row per holding (an asset at a place), with its place and the kind of place, its network (never an address), quantity, cost, value now (and, for a stock or an ETF, the day of its last known price), result and share of the whole; every column sorts.
+- `interface FinanceHoldingTableProperties`
+
+### `@sharadox/micael-pires-web-library/finance-import`
+
+- `runFinanceImport(properties: FinanceImportOptions): Promise<number>`: The `micael-pires-finance-import` command: reads a FinanceSummary JSON (STDIN), checks it (`checkFinanceSummary`: refusing an address, a key or an account number by its JSON path only), and writes it, end-to-end encrypted, as the one item of the owner's "Finance" folder, as the import's artificial-intelligence Access.
+- `type FinanceImportOptions = unknown`
+
+### `@sharadox/micael-pires-web-library/finance-open-question`
+
+- `listOpenQuestions(summary: FinanceSummary): FinanceOpenQuestion[]`: The record's open questions in the order to read them: dated ones newest first, then the undated by identifier (the same order in every language).
+
+### `@sharadox/micael-pires-web-library/finance-open-question-shape`
+
+- `type FinanceOpenQuestionShape = unknown`: What a kind of open question carries: its place, its asset, and the channels it may name (none: no channel).
+- `OPEN_QUESTION_SHAPES: Readonly<Record<FinanceOpenQuestionKind, FinanceOpenQuestionShape>>`: Each kind of open question's shape: crypto from or to a place not in the record names where it arrived or left and its asset (and maybe its payment service: received or sent through it, or paid to a merchant with it, for crypto that left); an asset without a price source names the asset; open positions without a value name the broker.
+
+### `@sharadox/micael-pires-web-library/finance-open-question-text`
+
+- `openQuestionText(question: FinanceOpenQuestion, locale: HealthLocale): { title: string; detail: string }`: An open question's title and detail in the page's language, written from its data alone (its kind, channel, asset and place): the export sends no sentence.
+
+### `@sharadox/micael-pires-web-library/finance-overview`
+
+- `FinanceOverview(properties: FinanceOverviewProperties): Element`: The Finance area's Overview: what was invested (net), the value now, the all-time result (value now + withdrawn − deposited) and its realized part, the value split by kind and by place (charts in the text's color, with their numbers in a table), and where the prices come from (their state, their time, and how the request protects what the owner holds).
+- `interface FinanceOverviewProperties`
+
+### `@sharadox/micael-pires-web-library/finance-page`
+
+- `FinancePage(properties: FinancePageProperties): Element`: The Finance area of application.micaelpires.com, one page with its side menu: Overview, Holdings, History, Taxes and Open Questions, each with the sentence saying what it is.
+- `interface FinancePageProperties`
+
+### `@sharadox/micael-pires-web-library/finance-price`
+
+- `PRICE_WAIT_MILLISECONDS: 60000`: The least time between two requests: CoinGecko's free public endpoint is asked at most once a minute.
+- `PRICE_PADDING_IDS: readonly string[]`: About fifty of the largest coins by market value (CoinGecko ids), always asked for together with the holdings' own, so a request never singles out what the owner holds.
+- `createFinancePriceSource(properties?: FinancePriceSourceOptions): FinancePriceSource`: A crypto price source over CoinGecko's free public simple-price endpoint, fetched by the browser (no key, no cookies, no referrer).
+- `browserFinancePrices: FinancePriceSource`: The browser's one price source, shared by every page of the Finance area, so moving between pages never asks again within the minute.
+- `type FinancePriceState = unknown`: The crypto prices the browser knows: `loading` before the first answer, `ready` after a good one, `unavailable` when the last request failed (the prices are then the last known ones, from `at`).
+- `type FinancePriceSource = unknown`: Where the Finance area gets its crypto prices.
+- `type FinancePriceSourceOptions = unknown`
+
+### `@sharadox/micael-pires-web-library/finance-price-watch`
+
+- `useFinancePrices(source: FinancePriceSource, ids: readonly string[] | undefined): FinancePriceState`: The crypto prices of `ids`, read from `source` as soon as there are ids and again every minute while the page is open (the source itself never asks more than once a minute).
+
+### `@sharadox/micael-pires-web-library/finance-question-anchor`
+
+- `openQuestionAnchor(identifier: string): string`: The page address of an open question's card (`open-question-<identifier>`), for links to it (`#…`).
+
+### `@sharadox/micael-pires-web-library/finance-question-list`
+
+- `FinanceQuestionList(properties: FinanceQuestionListProperties): Element`: The Open Questions: one card per thing the record can't settle alone (its title and what is known, worded in the page's language by `openQuestionText`, and its date, asset, quantity and amount when the record has them), dated ones newest first, each at its own address (`openQuestionAnchor`) for the Taxes section's links.
+- `interface FinanceQuestionListProperties`
+
+### `@sharadox/micael-pires-web-library/finance-sample-source`
+
+- `sampleFinanceSource: FinanceSource`: The made-up figures (`SAMPLE_FINANCE_SUMMARY`) as a Finance source, for development: marked `sample`, so the area labels everything "Sample Data".
+
+### `@sharadox/micael-pires-web-library/finance-sample-summary`
+
+- `SAMPLE_FINANCE_SUMMARY: FinanceSummary`: A made-up FinanceSummary for development and tests: a few crypto holdings across an exchange, a hardware wallet and software wallets, two ETFs and a stock, five years of transactions, tax years with their declaration lines (one blocked by an open question; every year has its foreign accounts' lines), and three open questions.
+
+### `@sharadox/micael-pires-web-library/finance-source`
+
+- `type FinanceLoad = { state: "locked" } | { state: "empty" } | { state: "ready"; summary: FinanceSummary }`: What a Finance source has: `locked` (the account's keys aren't open on this device), `empty` (nothing imported yet), or `ready` with the summary.
+- `type FinanceSource = unknown`: Where the Finance area reads the owner's figures: the Finance folder, or the made-up sample on development.
+
+### `@sharadox/micael-pires-web-library/finance-source-document-shape`
+
+- `SOURCE_DOCUMENT_SHAPES: Readonly<Record<FinanceSourceDocumentKind, { place: boolean }>>`: Whether each kind of source document names its platform: a ledger, a ledger export, a transaction history and an account statement do; the public blockchains' wallet history, the record's manual entries and its tax report don't.
+
+### `@sharadox/micael-pires-web-library/finance-source-document-text`
+
+- `sourceDocumentText(document: FinanceSourceDocument, locale: HealthLocale): string`: A source document's name in the page's language, from its kind, platform and year.
+
+### `@sharadox/micael-pires-web-library/finance-state-card`
+
+- `FinanceStateCard(properties: FinanceStateCardProperties): Element`: Why the Finance area shows no figures, plainly: locked (with the site's unlock action), nothing imported yet (and what the import does), or the figures can't be read.
+- `interface FinanceStateCardProperties`
+
+### `@sharadox/micael-pires-web-library/finance-summary`
+
+- `type FinanceSummary = unknown`: The owner's investments as one JSON document: what micael-pires-investment exports (`finance-export`), what the import encrypts into the owner's Finance folder (one item), and what the Finance area draws once unlocked.
+- `type FinanceAssetKind = "crypto" | "stablecoin" | "stock" | "etf"`
+- `type FinancePlace = unknown`: A place the owner keeps assets: an exchange, a broker or a wallet, named generically, never by address.
+- `type FinanceHolding = unknown`
+- `type FinancePlatform = unknown`
+- `type FinanceTransactionKind = "deposit" | "withdrawal" | "buy" | "sell" | "swap" | "transfer" | "fee" | "staking-reward" | "interest" | "dividend" | "futures-result"`
+- `type FinanceTransaction = unknown`
+- `type FinanceTaxYear = unknown`: One year of Portuguese tax figures (category G: crypto, shares, derivatives; category E: dividends) and what to declare.
+- `type FinanceTaxYearStatus = "ready" | "blocked" | "nothing-to-declare"`
+- `type FinanceDeclarationKind = "crypto-held-long" | "crypto-held-short" | "security-sale" | "derivative-result" | "dividend" | "crypto-income" | "crypto-disposal-unknown" | "foreign-account"`: What a declaration line is about: crypto sold after 365 days or more (exempt, declared), under 365 days (taxed), a sale of shares or fund units (ETFs), a derivative's yearly result (futures, CFDs), dividends, income paid in crypto (interest, staking), crypto that left for a place not in the record (maybe a disposal), and a foreign account to report.
+- `type FinanceAnnex = "E" | "G" | "G1" | "J"`: The Modelo 3's annexes a line can go in (E: capital income in Portugal; G, G1: gains; J: income from abroad).
+- `type FinanceDeclarationFigureKind = "realization" | "acquisition" | "expenses" | "net-income" | "gross-income" | "foreign-tax"`: A figure to type in: a sale's realization and acquisition values and expenses, a derivative's net income (signed), income before foreign tax, and the tax paid abroad.
+- `type FinanceDeclarationFigure = unknown`
+- `type FinanceDeclarationSubject = "shares" | "funds" | "futures" | "contracts-for-difference" | "contract-for-difference-payments" | "interest" | "staking"`: What exactly a line is about, where its kind covers several things: shares or fund units (ETFs) sold; futures, contracts for difference (CFDs, leveraged or short positions) or the payments on CFD positions; interest (vouchers, cashback) or staking rewards paid in crypto.
+- `type FinanceSourceDocumentKind = "ledger" | "ledger-export" | "transaction-history" | "account-statement" | "blockchain-history" | "manual-entries" | "tax-report"`: A kind of document behind a line's figures: a platform's ledger (read through its interface), a ledger export, a transaction history export, an account statement; the public blockchains' wallet history, the record's manual entries (with their receipts) and the record's own crypto tax report (`record/report/tax-<year>.md`).
+- `type FinanceSourceDocument = unknown`: A document behind a line's figures, as data the interface names in each language: its kind, the platform it comes from (for a ledger, a ledger export, a transaction history or an account statement; never for the others) and its year.
+- `type FinanceDeclarationLine = unknown`: One line of a year's declaration: where it goes (annex, table or quadro, field or code; each left out where it is still to confirm), what it is about as data (its kind, place and subject: the interface writes its sentence in each language), the figures to type in, the documents behind them, and the open questions it waits on.
+- `type FinanceOpenQuestionKind = "unknown-origin" | "unknown-destination" | "price-unknown" | "open-position-value"`: What an open question is about: crypto that arrived from a place not in the record (its cost unknown), crypto that left for one, an asset without a price source, and a broker's open positions its statement doesn't value.
+- `type FinanceOpenQuestionChannel = "pay" | "merchant-pay"`: How crypto moved, when not by a plain transfer: through the platform's payment service (Binance Pay), or paying a merchant with it.
+- `type FinanceOpenQuestion = unknown`: Something the record can't settle alone, as data the interface words in each language (`openQuestionText`): its kind, the place and the asset it is about, and how the crypto moved.
+
+### `@sharadox/micael-pires-web-library/finance-summary-check`
+
+- `checkFinanceSummary(value: unknown): FinanceSummary`: Checks that a JSON value is a FinanceSummary this interface knows (version 2, every field of its type, each tax year's status the one its declaration lines give, every blocker an open question; declaration lines, source documents and open questions shaped as their kinds say, `DECLARATION_LINE_SHAPES`, `SOURCE_DOCUMENT_SHAPES` and `OPEN_QUESTION_SHAPES`, with no field their type lacks, so a source kind it doesn't know or a sentence is refused) and holds nothing that looks like a wallet address, an extended key, an account number or a transaction id (`findSensitiveString`).
+
+### `@sharadox/micael-pires-web-library/finance-summary-error`
+
+- `class FinanceSummaryError extends Error`: A FinanceSummary that was refused: its message names only the JSON path and the reason, never the value (which could be an address).
+
+### `@sharadox/micael-pires-web-library/finance-tax-list`
+
+- `FinanceTaxList(properties: FinanceTaxListProperties): Element`: The Taxes section, a declaration helper for the IRS (Modelo 3): Portugal's rules in short (crypto under 365 days at 28% or by aggregation, in Annex J for a foreign platform; 365 days or more exempt but declared in Annex G1; income from abroad in Annex J, with the tax withheld there), a plain note that an accountant confirms every line, and, when a past year is still to declare, a calm note that it can still be declared late.
+- `interface FinanceTaxListProperties`
+
+### `@sharadox/micael-pires-web-library/finance-tax-year`
+
+- `taxYearViews(summary: FinanceSummary): FinanceTaxYearView[]`: Portugal's tax years, newest first, each with its status and declaration lines as the export gives them, its filing window (the Modelo 3 is filed from 1 April to 30 June of the next year, CIRS article 60), whether that window closed before the export ran (`late`: still declarable, late) or the year isn't over (`inProgress`), its nets, and an estimate at the 28% rate on the positive nets.
+- `type FinanceTaxYearView = FinanceTaxYear & { inProgress: boolean; late: boolean; filingFrom: string; filingUntil: string; cryptoNetCents: number; stocksNetCents: number; estimateCents: n…`: A tax year as the Taxes section shows it: its status and lines, when it is declared, and its figures in cents.
+
+### `@sharadox/micael-pires-web-library/finance-text`
+
+- `euroText(cents: number, locale: HealthLocale, properties?: { sign?: boolean; compact?: boolean }): string`: Whole cents as euros in the reader's way, exactly; with `sign`, a gain gets its plus; `compact` rounds to a short form for a chart's labels ("€10.8K").
+- `quantityText(text: string, locale: HealthLocale): string`: A decimal quantity exactly as written (never through a float), grouped in the reader's way.
+- `priceText(text: string, locale: HealthLocale): string`: A price per unit in euros, with at least the cents and as many digits as a tiny price needs.
+- `shareText(basisPoints: number, locale: HealthLocale): string`: A share in basis points as a percentage.
+- `timeText(milliseconds: number, locale: HealthLocale, timeZone?: string): string`: A moment (milliseconds since 1970) as a short date and time.
+- `placeName(identifier: string): string`: A place's name from its identifier (`old-metamask` → "Old MetaMask").
+
+### `@sharadox/micael-pires-web-library/finance-transaction-filter`
+
+- `filterTransactions(transactions: readonly FinanceTransaction[], properties: FinanceTransactionFilter): FinanceTransaction[]`: The transactions matching every filter given (year, kind, place, asset).
+- `sortTransactions(transactions: readonly FinanceTransaction[], properties: FinanceTransactionSort): FinanceTransaction[]`: The transactions in an order: by date, by value (those without one always last), or by kind, place or asset (then newest first).
+- `transactionChoices(transactions: readonly FinanceTransaction[]): FinanceTransactionChoices`: What the History's filters offer: the years (newest first), kinds (in their usual order), places and assets (sorted) the transactions have.
+- `type FinanceTransactionFilter = unknown`: What the History shows: any of a year, a kind, a place and an asset (each left out shows all).
+- `type FinanceTransactionSort = unknown`: The History's order: a column and a direction.
+- `type FinanceTransactionChoices = unknown`: The values the History's filters offer, from the transactions there are.
+
+### `@sharadox/micael-pires-web-library/finance-valuation`
+
+- `valueHoldings(holdings: readonly FinanceHolding[], prices: Readonly<Record<string, string>>): FinanceHoldingValue[]`: Values every holding exactly: a crypto holding at its price in `prices` (euros per unit as decimal texts, keyed by CoinGecko id), a stock or an ETF at its last known price; then its result (value minus cost) and its share of the priced total, all in whole cents.
+- `financeTotals(summary: FinanceSummary, values: readonly FinanceHoldingValue[]): FinanceTotals`: The portfolio's totals: deposited, withdrawn, net invested and realized from the summary, the value now from the valued holdings, and the all-time result (value now + withdrawn − deposited).
+- `splitByKind(values: readonly FinanceHoldingValue[]): FinanceKindSlice[]`: The value now by kind (crypto, stablecoins, stocks, ETFs, in that order), leaving out kinds with no priced holding.
+- `splitByPlace(values: readonly FinanceHoldingValue[]): FinanceSlice[]`: The value now by place (an exchange, a broker, a wallet), the largest first.
+- `type FinanceHoldingValue = unknown`: One holding valued: its price (and where it came from), value, cost, result and share, in whole cents.
+- `type FinanceTotals = unknown`: The whole portfolio's figures, in whole cents.
+- `type FinanceSlice = unknown`: One slice of a split: a kind or a place, and its value.
+- `type FinanceKindSlice = FinanceSlice<FinanceAssetKind>`: A split by asset kind.
+
+### `@sharadox/micael-pires-web-library/finance-words`
+
+- `ASSET_KIND_WORDS: NameWords<FinanceAssetKind>`: The names of the asset kinds.
+- `PLACE_KIND_WORDS: NameWords<FinancePlace["kind"]>`: The names of the kinds of place.
+- `TRANSACTION_KIND_WORDS: NameWords<FinanceTransactionKind>`: The names of the kinds of transaction.
+- `DECLARATION_LINE_WORDS: NameWords<Exclude<FinanceDeclarationKind, "security-sale" | "derivative-result" | "crypto-income">>`: The sentence saying what a declaration line is, for the kinds without a subject, `{place}` its platform's name.
+- `DECLARATION_SUBJECT_WORDS: NameWords<FinanceDeclarationSubject>`: The sentence saying what a declaration line is, for the kinds with a subject, `{place}` its platform's name.
+- `SOURCE_DOCUMENT_WORDS: NameWords<FinanceSourceDocumentKind>`: The name of each kind of source document, `{place}` its platform's name and `{year}` its year.
+- `OPEN_QUESTION_TITLE_WORDS: NameWords<FinanceOpenQuestionKind>`: Each kind of open question's title, `{asset}` its asset and `{place}` its place's name.
+- `OPEN_QUESTION_DETAIL_WORDS: NameWords<FinanceOpenQuestionKind | `${"unknown-origin" | "unknown-destination"}-pay` | "unknown-destination-merchant-pay">`: Each kind of open question's detail, by its kind and channel (`unknown-destination-merchant-pay`).
+- `TAX_STATUS_WORDS: NameWords<FinanceTaxYearStatus>`: The names of a tax year's states.
+- `DECLARATION_KIND_WORDS: NameWords<FinanceDeclarationKind>`: The names of the kinds of declaration line.
+- `DECLARATION_FIGURE_WORDS: NameWords<FinanceDeclarationFigureKind>`: The names of the figures to type in, as the form's columns call them.
+- `COUNTRY_WORDS: Readonly<Record<string, HealthText>>`: The countries the record meets, by their code in the Modelo 3's Table X (the ISO numeric codes).
+- `FINANCE_WORDS: { sample; state; overview; price; holdings; history; table; taxes; … 1 more }`: Every word of the Finance area, in American English and European Portuguese: the states, the sections (each with the sentence under its title), the cards, the tables' headers, filters and paging, the tax notes and declaration lines, and the prices.
+
+### `@sharadox/micael-pires-web-library/food-card`
+
+- `FoodCard(properties: FoodCardProperties): Element`: One food of the plan: its drawing, title, description, its aisle, whether it is already in the owner's shopping or was added by the plan, and a link to its page.
+- `interface FoodCardProperties`
+
+### `@sharadox/micael-pires-web-library/food-drawing-frame`
+
+- `FoodDrawingFrame(properties: FoodDrawingFrameProperties): Element`: The frame of every food and recipe drawing: a 100 × 100 monochrome `svg` named by its title, drawn with round strokes in `currentColor` (black on light styles, white on dark ones) and no fill unless a shape asks for one.
+- `type FoodDrawingProperties = unknown`: The properties of every food and recipe drawing.
+- `type FoodDrawingFrameProperties = FoodDrawingProperties & { children: ReactNode }`: The properties of the frame every drawing draws in.
+
+### `@sharadox/micael-pires-web-library/food-drawing-list`
+
+- `foodDrawing(identifier: string): ComponentType<FoodDrawingProperties> | undefined`: The drawing of a food, by the identifier its picture names (`picture.source`), or undefined when there is none.
+
+### `@sharadox/micael-pires-web-library/food-drawing-soft`
+
+- `FOOD_DRAWING_SOFT: CSSProperties`: The style of a drawing's far side and props: the page's `--middleground` color when it sets one (with `--middleground-opacity: 1` beside it), otherwise the foreground at 45% opacity.
+
+### `@sharadox/micael-pires-web-library/food-drawing/banana`
+
+- `BananaDrawing(properties: FoodDrawingProperties): Element`: Banana: an original drawing of a ripe banana.
+
+### `@sharadox/micael-pires-web-library/food-drawing/black-beans`
+
+- `BlackBeansDrawing(properties: FoodDrawingProperties): Element`: Canned Black Beans: an original drawing of an open can with black beans in front of it.
+
+### `@sharadox/micael-pires-web-library/food-drawing/brown-rice`
+
+- `BrownRiceDrawing(properties: FoodDrawingProperties): Element`: Whole (Brown) Rice: an original drawing of a bowl of whole brown rice with plump grains.
+
+### `@sharadox/micael-pires-web-library/food-drawing/cacao-bar`
+
+- `CacaoBarDrawing(properties: FoodDrawingProperties): Element`: 100% Cacao Bar: an original drawing of a bar of pure chocolate with a square broken off.
+
+### `@sharadox/micael-pires-web-library/food-drawing/cacao-powder`
+
+- `CacaoPowderDrawing(properties: FoodDrawingProperties): Element`: 100% Cacao Powder: an original drawing of a spoon heaped with cacao powder.
+
+### `@sharadox/micael-pires-web-library/food-drawing/chia-seed`
+
+- `ChiaSeedDrawing(properties: FoodDrawingProperties): Element`: Chia Seeds: an original drawing of a spoonful of tiny chia seeds.
+
+### `@sharadox/micael-pires-web-library/food-drawing/chickpeas`
+
+- `ChickpeasDrawing(properties: FoodDrawingProperties): Element`: Canned Chickpeas: an original drawing of round chickpeas with their little beak.
+
+### `@sharadox/micael-pires-web-library/food-drawing/crushed-tomato`
+
+- `CrushedTomatoDrawing(properties: FoodDrawingProperties): Element`: Canned Crushed Tomato: an original drawing of a can of crushed tomato with a tomato on top.
+
+### `@sharadox/micael-pires-web-library/food-drawing/cumin`
+
+- `CuminDrawing(properties: FoodDrawingProperties): Element`: Ground Cumin: an original drawing of ridged cumin seeds beside a little heap.
+
+### `@sharadox/micael-pires-web-library/food-drawing/firm-tofu`
+
+- `FirmTofuDrawing(properties: FoodDrawingProperties): Element`: Firm Tofu: an original drawing of a block of tofu cut into cubes.
+
+### `@sharadox/micael-pires-web-library/food-drawing/flax-seed`
+
+- `FlaxSeedDrawing(properties: FoodDrawingProperties): Element`: Flax Seeds (Ground): an original drawing of glossy teardrop flax seeds.
+
+### `@sharadox/micael-pires-web-library/food-drawing/frozen-berries`
+
+- `FrozenBerriesDrawing(properties: FoodDrawingProperties): Element`: Frozen Berries: an original drawing of a strawberry with a small snowflake.
+
+### `@sharadox/micael-pires-web-library/food-drawing/ginger`
+
+- `GingerDrawing(properties: FoodDrawingProperties): Element`: Fresh Ginger: an original drawing of a knobby ginger root.
+
+### `@sharadox/micael-pires-web-library/food-drawing/iodized-salt`
+
+- `IodizedSaltDrawing(properties: FoodDrawingProperties): Element`: Iodized Salt: an original drawing of a salt shaker.
+
+### `@sharadox/micael-pires-web-library/food-drawing/kiwi`
+
+- `KiwiDrawing(properties: FoodDrawingProperties): Element`: Kiwi: an original drawing of a kiwi cut in half.
+
+### `@sharadox/micael-pires-web-library/food-drawing/lemon`
+
+- `LemonDrawing(properties: FoodDrawingProperties): Element`: Lemon: an original drawing of a lemon and a lemon slice.
+
+### `@sharadox/micael-pires-web-library/food-drawing/mandarin`
+
+- `MandarinDrawing(properties: FoodDrawingProperties): Element`: Mandarin: an original drawing of a mandarin with a leaf.
+
+### `@sharadox/micael-pires-web-library/food-drawing/mixed-vegetables`
+
+- `MixedVegetablesDrawing(properties: FoodDrawingProperties): Element`: Frozen Mixed Vegetables: an original drawing of green beans, carrot rounds and a small broccoli floret.
+
+### `@sharadox/micael-pires-web-library/food-drawing/nutritional-yeast`
+
+- `NutritionalYeastDrawing(properties: FoodDrawingProperties): Element`: Nutritional Yeast Flakes: an original drawing of a jar of golden yeast flakes.
+
+### `@sharadox/micael-pires-web-library/food-drawing/oats`
+
+- `OatsDrawing(properties: FoodDrawingProperties): Element`: Thick Whole-Grain Oats: an original drawing of a heap of thick rolled oat flakes.
+
+### `@sharadox/micael-pires-web-library/food-drawing/olive-oil`
+
+- `OliveOilDrawing(properties: FoodDrawingProperties): Element`: Extra-Virgin Olive Oil: an original drawing of an olive oil bottle and an olive.
+
+### `@sharadox/micael-pires-web-library/food-drawing/oregano`
+
+- `OreganoDrawing(properties: FoodDrawingProperties): Element`: Dried Oregano: an original drawing of a sprig of oregano.
+
+### `@sharadox/micael-pires-web-library/food-drawing/peanut-butter`
+
+- `PeanutButterDrawing(properties: FoodDrawingProperties): Element`: Peanut Butter (100% Peanuts): an original drawing of a jar of peanut butter with a peanut.
+
+### `@sharadox/micael-pires-web-library/food-drawing/potato`
+
+- `PotatoDrawing(properties: FoodDrawingProperties): Element`: Potatoes: an original drawing of a potato with its eyes.
+
+### `@sharadox/micael-pires-web-library/food-drawing/pumpkin-seed`
+
+- `PumpkinSeedDrawing(properties: FoodDrawingProperties): Element`: Pumpkin Seeds: an original drawing of flat green pumpkin seeds.
+
+### `@sharadox/micael-pires-web-library/food-drawing/red-lentils`
+
+- `RedLentilsDrawing(properties: FoodDrawingProperties): Element`: Red Lentils: an original drawing of a small heap of split red lentils.
+
+### `@sharadox/micael-pires-web-library/food-drawing/red-pepper`
+
+- `RedPepperDrawing(properties: FoodDrawingProperties): Element`: Red Pepper: an original drawing of a sweet red pepper.
+
+### `@sharadox/micael-pires-web-library/food-drawing/sesame-seed`
+
+- `SesameSeedDrawing(properties: FoodDrawingProperties): Element`: Sesame Seeds: an original drawing of small scattered sesame seeds.
+
+### `@sharadox/micael-pires-web-library/food-drawing/smoked-paprika`
+
+- `SmokedPaprikaDrawing(properties: FoodDrawingProperties): Element`: Smoked Paprika: an original drawing of a spice tin with wisps of smoke.
+
+### `@sharadox/micael-pires-web-library/food-drawing/soy-drink`
+
+- `SoyDrinkDrawing(properties: FoodDrawingProperties): Element`: Fortified Soy Drink: an original drawing of a carton of soy drink beside a soybean pod.
+
+### `@sharadox/micael-pires-web-library/food-drawing/soy-sauce`
+
+- `SoySauceDrawing(properties: FoodDrawingProperties): Element`: Soy Sauce or Tamari: an original drawing of a soy sauce bottle with a drop.
+
+### `@sharadox/micael-pires-web-library/food-drawing/spaghetti`
+
+- `SpaghettiDrawing(properties: FoodDrawingProperties): Element`: Spaghetti: an original drawing of a bundle of dry spaghetti tied with a band.
+
+### `@sharadox/micael-pires-web-library/food-drawing/spinach`
+
+- `SpinachDrawing(properties: FoodDrawingProperties): Element`: Frozen Spinach: an original drawing of a spinach leaf with its veins.
+
+### `@sharadox/micael-pires-web-library/food-drawing/spiral-pasta`
+
+- `SpiralPastaDrawing(properties: FoodDrawingProperties): Element`: Spiral Pasta (Fusilli): an original drawing of two pieces of spiral fusilli pasta.
+
+### `@sharadox/micael-pires-web-library/food-drawing/sunflower-seed`
+
+- `SunflowerSeedDrawing(properties: FoodDrawingProperties): Element`: Sunflower Seeds: an original drawing of striped sunflower kernels.
+
+### `@sharadox/micael-pires-web-library/food-drawing/sweet-potato`
+
+- `SweetPotatoDrawing(properties: FoodDrawingProperties): Element`: Sweet Potato: an original drawing of a long sweet potato.
+
+### `@sharadox/micael-pires-web-library/food-drawing/tahini`
+
+- `TahiniDrawing(properties: FoodDrawingProperties): Element`: Tahini: an original drawing of a jar of tahini with a drip and sesame seeds.
+
+### `@sharadox/micael-pires-web-library/food-drawing/textured-soy`
+
+- `TexturedSoyDrawing(properties: FoodDrawingProperties): Element`: Textured Soy: an original drawing of a heap of textured soy chunks.
+
+### `@sharadox/micael-pires-web-library/food-drawing/turmeric`
+
+- `TurmericDrawing(properties: FoodDrawingProperties): Element`: Ground Turmeric: an original drawing of a knobby turmeric root.
+
+### `@sharadox/micael-pires-web-library/food-drawing/walnuts`
+
+- `WalnutsDrawing(properties: FoodDrawingProperties): Element`: Walnuts: an original drawing of a walnut half and a whole walnut.
+
+### `@sharadox/micael-pires-web-library/food-drawing/white-rice`
+
+- `WhiteRiceDrawing(properties: FoodDrawingProperties): Element`: White Rice: an original drawing of a bowl heaped with white rice.
+
+### `@sharadox/micael-pires-web-library/food-list`
+
+- `FOOD_LIST: readonly Food<"en" | "pt">[]`: Every food of the plan: first the ones in the usual shopping (`usual: true`), then the ones the plan adds.
+
+### `@sharadox/micael-pires-web-library/food-page`
+
+- `FoodPage(properties: FoodPageProperties): Element`: One food's own page: its drawing, aisle and whether the owner already buys it, how it is weighed and kept, why it is in the plan, its nutrition per 100 g and per usual portion (naming the food table it comes from), and the recipes it goes into.
+- `interface FoodPageProperties`
+
+### `@sharadox/micael-pires-web-library/food/banana`
+
+- `BANANA_FOOD: Food<"en" | "pt">`: Banana: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/black-beans`
+
+- `BLACK_BEANS_FOOD: Food<"en" | "pt">`: Canned Black Beans: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/brown-rice`
+
+- `BROWN_RICE_FOOD: Food<"en" | "pt">`: Whole (Brown) Rice: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/cacao-bar`
+
+- `CACAO_BAR_FOOD: Food<"en" | "pt">`: 100% Cacao Bar: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/cacao-powder`
+
+- `CACAO_POWDER_FOOD: Food<"en" | "pt">`: 100% Cacao Powder: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/chia-seed`
+
+- `CHIA_SEED_FOOD: Food<"en" | "pt">`: Chia Seeds: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/chickpeas`
+
+- `CHICKPEAS_FOOD: Food<"en" | "pt">`: Canned Chickpeas: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/crushed-tomato`
+
+- `CRUSHED_TOMATO_FOOD: Food<"en" | "pt">`: Canned Crushed Tomato: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/cumin`
+
+- `CUMIN_FOOD: Food<"en" | "pt">`: Ground Cumin: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/firm-tofu`
+
+- `FIRM_TOFU_FOOD: Food<"en" | "pt">`: Firm Tofu: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/flax-seed`
+
+- `FLAX_SEED_FOOD: Food<"en" | "pt">`: Flax Seeds (Ground): in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/frozen-berries`
+
+- `FROZEN_BERRIES_FOOD: Food<"en" | "pt">`: Frozen Berries: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/ginger`
+
+- `GINGER_FOOD: Food<"en" | "pt">`: Fresh Ginger: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/iodized-salt`
+
+- `IODIZED_SALT_FOOD: Food<"en" | "pt">`: Iodized Salt: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/kiwi`
+
+- `KIWI_FOOD: Food<"en" | "pt">`: Kiwi: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/lemon`
+
+- `LEMON_FOOD: Food<"en" | "pt">`: Lemon: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/mandarin`
+
+- `MANDARIN_FOOD: Food<"en" | "pt">`: Mandarin: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/mixed-vegetables`
+
+- `MIXED_VEGETABLES_FOOD: Food<"en" | "pt">`: Frozen Mixed Vegetables: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/nutritional-yeast`
+
+- `NUTRITIONAL_YEAST_FOOD: Food<"en" | "pt">`: Nutritional Yeast Flakes: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/oats`
+
+- `OATS_FOOD: Food<"en" | "pt">`: Thick Whole-Grain Oats: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/olive-oil`
+
+- `OLIVE_OIL_FOOD: Food<"en" | "pt">`: Extra-Virgin Olive Oil: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/oregano`
+
+- `OREGANO_FOOD: Food<"en" | "pt">`: Dried Oregano: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/peanut-butter`
+
+- `PEANUT_BUTTER_FOOD: Food<"en" | "pt">`: Peanut Butter (100% Peanuts): added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/potato`
+
+- `POTATO_FOOD: Food<"en" | "pt">`: Potatoes: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/pumpkin-seed`
+
+- `PUMPKIN_SEED_FOOD: Food<"en" | "pt">`: Pumpkin Seeds: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/red-lentils`
+
+- `RED_LENTILS_FOOD: Food<"en" | "pt">`: Red Lentils: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/red-pepper`
+
+- `RED_PEPPER_FOOD: Food<"en" | "pt">`: Red Pepper: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/sesame-seed`
+
+- `SESAME_SEED_FOOD: Food<"en" | "pt">`: Sesame Seeds: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/smoked-paprika`
+
+- `SMOKED_PAPRIKA_FOOD: Food<"en" | "pt">`: Smoked Paprika: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/soy-drink`
+
+- `SOY_DRINK_FOOD: Food<"en" | "pt">`: Fortified Soy Drink: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/soy-sauce`
+
+- `SOY_SAUCE_FOOD: Food<"en" | "pt">`: Soy Sauce or Tamari: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/spaghetti`
+
+- `SPAGHETTI_FOOD: Food<"en" | "pt">`: Spaghetti: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/spinach`
+
+- `SPINACH_FOOD: Food<"en" | "pt">`: Frozen Spinach: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/spiral-pasta`
+
+- `SPIRAL_PASTA_FOOD: Food<"en" | "pt">`: Spiral Pasta (Fusilli): in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/sunflower-seed`
+
+- `SUNFLOWER_SEED_FOOD: Food<"en" | "pt">`: Sunflower Seeds: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/sweet-potato`
+
+- `SWEET_POTATO_FOOD: Food<"en" | "pt">`: Sweet Potato: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/tahini`
+
+- `TAHINI_FOOD: Food<"en" | "pt">`: Tahini: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/textured-soy`
+
+- `TEXTURED_SOY_FOOD: Food<"en" | "pt">`: Textured Soy: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/food/turmeric`
+
+- `TURMERIC_FOOD: Food<"en" | "pt">`: Ground Turmeric: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/walnuts`
+
+- `WALNUTS_FOOD: Food<"en" | "pt">`: Walnuts: added by the plan.
+
+### `@sharadox/micael-pires-web-library/food/white-rice`
+
+- `WHITE_RICE_FOOD: Food<"en" | "pt">`: White Rice: in the usual shopping.
+
+### `@sharadox/micael-pires-web-library/frame`
+
+- `Frame(properties: FrameProperties): Element`: Everything around a page of a Micael Pires site or application: Sharadox's bar and footer (sharadox-web-library's PageFrame, the same on every Sharadox family site) with the owner's logo, no section links, the color and corner styles, the language switch, the legal row, the cookie panel (listing the site's own `storage`) and "Website by Sharadox".
+- `interface FrameProperties`
+
+### `@sharadox/micael-pires-web-library/guidance-list`
+
+- `GuidanceList(properties: GuidanceListProperties): Element`: The plan's short guidance texts, one card each: its title, its paragraphs, and the sources it leans on (linking to them in the page's source list).
+- `interface GuidanceListProperties`
+
+### `@sharadox/micael-pires-web-library/habit-checklist`
+
+- `HabitChecklist(properties: HabitChecklistProperties): Element`: The day's habits that aren't meals (B12 as prescribed, iodized salt, sunlight, water, flax or chia), one checkbox each with its time and why.
+- `interface HabitChecklistProperties`
+
+### `@sharadox/micael-pires-web-library/health-area`
+
+- `HEALTH_AREAS: readonly HealthArea[]`: The six areas of application.micaelpires.com in order, each with its sections (their ids are the sections' anchors): Today, Training, Nutrition, Progress, Finance and Data.
+- `healthArea(key: HealthAreaKey): HealthArea`: One area by its key.
+- `type HealthAreaKey = "today" | "training" | "nutrition" | "progress" | "finance" | "data"`: The application's main areas, across the top.
+- `type HealthSection = unknown`: One section of an area's page, for its side menu.
+- `type HealthArea = unknown`: One main area: where it is, its words and its sections.
+
+### `@sharadox/micael-pires-web-library/health-data`
+
+- `HealthDataProvider(properties: HealthDataProviderProperties): Element`: Holds the owner's records for every screen: finds the encrypted vault in this browser, opens it with this device or the recovery phrase (its dialogs live here, so any screen can ask for them), and changes days at once while saving them encrypted, undoing a change that couldn't be saved.
+- `useHealthData(): HealthDataValue`: The owner's records and what can be done with them, from the nearest `HealthDataProvider`.
+- `type HealthVaultApi = unknown`: How the application reaches the encrypted records: the browser's vault by default, a fake in tests.
+- `type HealthDataStatus = "loading" | "unavailable" | "empty" | "locked" | "unlocked"`: Where the records are: still opening, impossible here, never set up, locked, or open.
+- `type HealthDataValue = unknown`: What every screen reads and does with the owner's records.
+- `type HealthDataProviderProperties = unknown`
+
+### `@sharadox/micael-pires-web-library/health-day`
+
+- `emptyHealthDay(date: string): HealthDay`: A day with nothing recorded yet, ready for its first change.
+- `type BodyRecord = unknown`: Body measurements taken on a day, each optional.
+- `type HealthDay = unknown`: Everything the owner recorded on one day (`yyyy-mm-dd`, local): one end-to-end encrypted item.
+- `type HealthProfile = unknown`: The owner's own numbers: one end-to-end encrypted item.
+- `type HealthPhoto = unknown`: A picture the owner took of a recipe they made: one end-to-end encrypted item each.
+
+### `@sharadox/micael-pires-web-library/health-day-change`
+
+- `setSetDone(day: HealthDay, session: string, exercise: string, index: number, done: boolean): HealthDay`: Ticks or unticks one set of an exercise in a session (the sets before it are kept, or added as not done).
+- `setSetAmount(day: HealthDay, session: string, exercise: string, index: number, amount: number | null): HealthDay`: Keeps what was actually done in one set (repetitions, seconds…), or forgets it with `null`.
+- `setSessionDone(day: HealthDay, session: string, done: boolean): HealthDay`: Marks a whole session done or not.
+- `setSessionRating(day: HealthDay, session: string, rating: "pain" | "effort", value: number | null): HealthDay`: Keeps a session's pain (0–10) or effort (1–10), or forgets it with `null`.
+- `addRun(day: HealthDay, run: RunRecord): HealthDay`: Adds a run as it went.
+- `removeRun(day: HealthDay, index: number): HealthDay`: Removes the day's run at a place.
+- `setMeal(day: HealthDay, slot: string, meal: MealRecord): HealthDay`: Keeps what was chosen and eaten at a meal slot.
+- `setHabit(day: HealthDay, habit: string, done: boolean): HealthDay`: Ticks or unticks a daily habit.
+- `setBody(day: HealthDay, body: BodyRecord): HealthDay`: Adds body measurements to the day's (a new value replaces the day's old one).
+
+### `@sharadox/micael-pires-web-library/health-locale`
+
+- `type HealthLocale = "en" | "pt"`: The application's languages: American English and European Portuguese.
+- `type HealthText = Translated<HealthLocale>`: A text in both languages.
+
+### `@sharadox/micael-pires-web-library/health-plan`
+
+- `type PlanGuidance = unknown`: A short text beside the plan: a title and its paragraphs.
+- `type PlanSource = unknown`: A study or guideline the plan leans on.
+- `type PlanDrawingProperties = unknown`: The properties of a food's or a recipe's drawing.
+- `type PlanDrawingFind = (identifier: string) => ComponentType<PlanDrawingProperties> | undefined`: Finds the drawing of a food or a recipe by its identifier.
+- `type HealthPlan = unknown`: The plan's content, the same for everyone (Not Encrypted): the training program and its exercises, the meal plan, recipes and foods, the guidance and the sources.
+- `type HealthDrawings = unknown`: The drawings of foods and recipes: components, so only server pages and their client islands import them.
+
+### `@sharadox/micael-pires-web-library/health-plan-content`
+
+- `HEALTH_PLAN: HealthPlan`: The owner's whole plan, the same for everyone (Not Encrypted): the training program and its exercises, the meal plan, recipes, foods, guidance and sources, as the application's pages take it.
+- `HEALTH_DRAWINGS: HealthDrawings`: The drawings of the plan's foods and recipes.
+
+### `@sharadox/micael-pires-web-library/health-store`
+
+- `createIndexedDatabaseHealthStore(options?: IndexedDatabaseHealthStoreOptions): HealthStore`: The owner's encrypted records in the browser's IndexedDB: the vault record (keys, every secret one wrapped) and the items (ciphertext, ready to upload unchanged).
+- `createMemoryHealthStore(): HealthStore`: The same store in memory, for tests and for trying another storage: it gives copies, like IndexedDB.
+- `type StoredItemKind = "day" | "profile" | "photo"`: What an item holds: a day, the profile or a photo.
+- `type StoredItem = unknown`: One encrypted item as the store keeps it: a UUIDv7, its kind and its ciphertext (ready to upload unchanged).
+- `type HealthFormat = "micael-pires-health/v1"`: The format of the vault record and of an export file.
+- `type VaultRecord = unknown`: The keys of the owner's records, every secret one wrapped: the account record (public keys, private keys under the account key), the account key under the recovery phrase, and the folder key wrapped to the account's own public key.
+- `interface HealthStore`: Where the encrypted records are kept.
+- `type IndexedDatabaseHealthStoreOptions = unknown`: Where the IndexedDB store lives.
+
+### `@sharadox/micael-pires-web-library/health-vault`
+
+- `checkHealthExport(value: unknown): value is HealthExport`: Whether a value (a parsed file) has an export's shape: every field there, of its type.
+- `readVaultSummary(properties: VaultPlace): Promise<VaultSummary>`: What a page may know before unlocking: whether records exist, whether this device keeps them unlocked, and when they were last exported.
+- `setUpVault(properties: VaultPlace & { phrase: string }): Promise<OpenVault>`: Sets the records up: a new account key (with its X25519 and Ed25519 keypairs), wrapped by the recovery phrase, and the one local folder's key wrapped to the account.
+- `unlockVault(properties: VaultPlace & { phrase: string }): Promise<OpenVault>`: Opens the records with the recovery phrase (any case and spacing).
+- `unlockVaultOnDevice(place: VaultPlace): Promise<OpenVault | undefined>`: Opens the records with this device's key, when the owner chose "Keep This Device Unlocked"; undefined otherwise (or when the device's unlock no longer opens them), so the page asks for the phrase.
+- `importVault(properties: VaultPlace & { file: HealthExport; phrase: string }): Promise<OpenVault>`: Puts an export back: checks its shape, opens it with the recovery phrase (`VaultLockedError` when it doesn't), opens every record in it (`VaultImportError` when one was changed), and only then replaces everything in the store.
+- `type HealthExport = unknown`: The export file: every value already ciphertext, opened only with the recovery phrase.
+- `type VaultSummary = { state: "empty" } | { state: "locked"; deviceUnlocked: boolean; lastExportedAt?: string }`: The vault as a page sees it before unlocking: nothing, or locked (and whether this device can open it alone).
+- `type VaultPlace = unknown`: Where a vault keeps things.
+- `interface OpenVault`: An unlocked vault: the keys in memory only, every read and write encrypted.
+
+### `@sharadox/micael-pires-web-library/health-vault-browser`
+
+- `browserVaultApi(properties?: { store?: HealthStore; indexedDB?: IDBFactory }): HealthVaultApi`: The records' vault in this browser: encrypted items in IndexedDB (`health-store`), the keys opened by the recovery phrase or this device (`health-vault`).
+
+### `@sharadox/micael-pires-web-library/health-words`
+
+- `QUALITY_WORDS: NameWords<Quality>`: The names of what an exercise builds.
+- `CATEGORY_WORDS: NameWords<ExerciseCategory>`: The names of the exercise categories, with a sentence each for the library's sections.
+- `CATEGORY_DESCRIPTIONS: NameWords<ExerciseCategory>`: What each category of exercises is for, in one sentence.
+- `MUSCLE_WORDS: NameWords<Muscle>`: The names of the muscles.
+- `EQUIPMENT_WORDS: NameWords<Equipment>`: The names of what an exercise needs.
+- `SESSION_KIND_WORDS: NameWords<SessionKind>`: The names of the kinds of session.
+- `FOOD_CATEGORY_WORDS: NameWords<FoodCategory>`: The names of the food categories, as the shopping list groups them.
+- `FOOD_CATEGORY_DESCRIPTIONS: NameWords<FoodCategory>`: What each aisle of foods brings to the plan, one sentence each.
+- `WEEKDAY_WORDS: Readonly<Record<1 | 2 | 3 | 4 | 5 | 6 | 7, HealthText>>`: The names of the days of the week, Monday (1) to Sunday (7).
+- `HEALTH_WORDS: { site; area; vault; save; today; training; measure; nutrition; … 3 more }`: Every word of application.micaelpires.com's screens, in American English and European Portuguese: Title Case for titles, labels and buttons (Portuguese keeps its small words lowercase), sentences for descriptions.
+
+### `@sharadox/micael-pires-web-library/image-type`
+
+- `type ImageType = "jpeg" | "png" | "webp"`: The picture types a photo may have.
+- `imageType(bytes: Uint8Array): ImageType | undefined`: A picture's type read from its own bytes (never from its name or what the browser says), or `undefined` when it is none of JPEG, PNG or WebP.
+
+### `@sharadox/micael-pires-web-library/import-card`
+
+- `ImportCard(properties: ImportCardProperties): Element`: Brings back an export (on a new device, or after the browser's data was cleared): the file and its recovery phrase.
+- `interface ImportCardProperties`
+
+### `@sharadox/micael-pires-web-library/interface-frame`
+
+- `InterfaceFrame(properties: InterfaceFrameProperties): Element`: What an application of Micael Pires puts around everything: the interface pieces in Sharadox's look (`INTERFACE_THEME`) and the notifications, at the top right below the bar.
+- `interface InterfaceFrameProperties`
+
+### `@sharadox/micael-pires-web-library/leg-exercise-list`
+
+- `LEG_EXERCISES: readonly TrainingExercise[]`: The leg exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/limb-reach`
+
+- `limbReach(from: Point, to: Point, length: { upper: number; lower: number }, bend: LimbBend, facing: "right" | "left"): Limb`: The two absolute angles (the movement figure's convention: degrees from straight down, counterclockwise facing right) that make a two-segment limb starting at `from` end at `to`.
+- `type LimbBend = "clockwise" | "counterclockwise"`: The way the middle joint (elbow, knee) sticks out, as seen with the figure facing right.
+
+### `@sharadox/micael-pires-web-library/line-chart`
+
+- `LineChart(properties: LineChartProperties): Element`: A line chart in the text's own color (so light and dark alike): the line, a dot per point, the first, last, lowest and highest values written beside their dots, the first and last labels under the line, and every number in a table for screen readers.
+- `type ChartPoint = unknown`: One point of a line: its label (a date), its value and the value in words.
+- `interface LineChartProperties`
+
+### `@sharadox/micael-pires-web-library/local-date`
+
+- `localDate(now?: Date): string`: The device's own calendar date (its time zone), as `yyyy-mm-dd`: what "today" means for the records.
+
+### `@sharadox/micael-pires-web-library/logo`
+
+- `Logo(properties: LogoProperties): Element`: The owner's logo, "[icon] Micael Pires", at every Sharadox family site's one logo height (28px): the brand's generated drawing in the corner style chosen (`data-style-corner`, set before the page paints) and in the color style's foreground.
+- `interface LogoProperties`
+
+### `@sharadox/micael-pires-web-library/meal-checklist`
+
+- `MealChecklist(properties: MealChecklistProperties): Element`: The day's meals at their times, one card each: Easy or Special (a switch), the recipe among that style's choices, Eaten, and a link to the recipe.
+- `interface MealChecklistProperties`
+
+### `@sharadox/micael-pires-web-library/meal-plan`
+
+- `MEAL_PLAN: MealPlan<"en" | "pt">`: The day's eating, fitted to waking at 04:00, training at 05:00, working from 14:00 to 18:00 and sleeping at 20:00: six meals, each with Easy choices (the first is the default) and Special ones, and the daily habits.
+
+### `@sharadox/micael-pires-web-library/micael-pires-site`
+
+- `MICAEL_PIRES_SITE: { name; url; email; founded; elsewhere }`: Who Micael Pires's sites belong to, for their footers: the name, the main site, the address to write to and the year micaelpires.com began (where the copyright years start).
+
+### `@sharadox/micael-pires-web-library/mobility-exercise-list`
+
+- `MOBILITY_EXERCISES: readonly TrainingExercise[]`: The mobility exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/nutrient-table`
+
+- `NutrientTable(properties: NutrientTableProperties): Element`: Nutrients as a list of names and amounts, in the plan's display order, each in its unit; those not given are left out (vitamin B12 included: food isn't counted for it).
+- `interface NutrientTableProperties`
+
+### `@sharadox/micael-pires-web-library/nutrition-guidance`
+
+- `NUTRITION_GUIDANCE: readonly NutritionGuidance<"en" | "pt">[]`: The short texts the application shows beside the nutrition plan, in English and European Portuguese: how the choices work, the Sunday batch, the iron habits, and honest words on what food alone leaves short.
+- `type NutritionGuidance = unknown`: One short text the application shows beside the plan: a title and its paragraphs.
+
+### `@sharadox/micael-pires-web-library/nutrition-page`
+
+- `NutritionPage(properties: NutritionPageProperties): Element`: The Nutrition area: the owner's daily targets (worked out on the device from their encrypted profile), the meal plan with its Easy and Special choices and habits, every recipe and food with its picture, a seven-day shopping list, the guidance and the sources.
+- `interface NutritionPageProperties`
+
+### `@sharadox/micael-pires-web-library/nutrition-targets`
+
+- `rangeText(target: NutrientTarget, locale: HealthLocale): string`: A target's range in words: at least, at most, or between.
+- `NutritionTargets(properties: NutritionTargetsProperties): Element`: The owner's daily targets, worked out on the device from their encrypted profile: energy at rest and each day, then every nutrient's range and its source.
+- `interface NutritionTargetsProperties`
+
+### `@sharadox/micael-pires-web-library/pace-text`
+
+- `durationText(seconds: number): string`: A duration as `m:ss`, or `h:mm:ss` from an hour.
+- `paceText(meters: number, seconds: number): string`: A running pace, minutes and seconds per kilometer; "–" without a distance.
+
+### `@sharadox/micael-pires-web-library/phase-dose`
+
+- `NOT_THIS_PHASE: Dose`: The dose of a phase that does without the exercise (another version takes its place): no sets.
+- `phaseDose(properties: PhaseDoseOptions): PhaseDose`: A dose for every phase of the plan from the doses of its three training phases: each deload week after a phase keeps the same exercise at about 60% of its volume (three sets or more lose sets; fewer keep their sets and do less in each) with one more repetition in reserve.
+- `type PhaseDoseOptions = unknown`: The doses of the three training phases; a phase left out does without the exercise.
+- `type PhaseDose = Readonly<Record<"foundation" | "foundation-deload" | "build" | "build-deload" | "strength-endurance" | "strength-endurance-deload", Dose>>`: A dose for every phase of the plan, deloads included, keyed by the phase's identifier.
+
+### `@sharadox/micael-pires-web-library/phase-mark`
+
+- `PhaseMark(properties: PhaseMarkProperties): Element | null`: "You Are Here" on the phase the owner is in today (from the start date in their encrypted profile); nothing on the other phases, or before the records are open.
+- `interface PhaseMarkProperties`
+
+### `@sharadox/micael-pires-web-library/plan-drawing`
+
+- `PlanPicture(properties: PlanPictureProperties): Element | null`: The picture of a food or a recipe: its original drawing (in the foreground's color, light and dark alike), or a freely licensed photo with its credit, or nothing when there is none yet.
+- `interface PlanPictureProperties`
+
+### `@sharadox/micael-pires-web-library/pose-ground`
+
+- `poseGround(pose: Pose, facing: "right" | "left", height?: number): Pose`: Moves a pose straight up or down so its lowest point (a foot, a hand, a knee, the back of the head) rests on the floor (y 90), or on a surface `height` units above it (a step, a chair seat).
+
+### `@sharadox/micael-pires-web-library/pose-reach`
+
+- `poseReach(draft: PoseDraft, facing: "right" | "left"): Pose`: Turns a draft into a pose: every limb given as a target (a hand on the floor, a foot on a step) gets the angles that put it there, so hands and feet stay planted from one pose to the next while the body moves.
+- `type LimbTarget = unknown`: Where a hand (or an ankle) should be, in the drawing's coordinates, and which way its elbow (or knee) bends.
+- `type PoseDraft = Omit<Pose, "arm" | "leg"> & { arm: { near: Limb | LimbTarget; far: Limb | LimbTarget }; leg: { near: Leg | LimbTarget & { foot: number }; far: Leg | LimbTarget …`: A pose whose limbs are given either as angles or as targets for the hand or ankle.
+
+### `@sharadox/micael-pires-web-library/profile-form`
+
+- `readProfileForm(form: FormData, locale: HealthLocale): ProfileRead`: Reads the profile form: every field is required, dates are real `yyyy-mm-dd` days, numbers sit in their range.
+- `ProfileFields(properties: ProfileFieldsProperties): Element`: The profile form's fields, each named for `readProfileForm`, with its hint and its error: birth date, sex, height, weight, activity factor, training energy, goal and the program's start date.
+- `type ProfileField = "birthDate" | "sex" | "heightCentimeters" | "weightKilograms" | "activityFactor" | "trainingKilocalories" | "goal" | "programStartDate"`: The names of the profile form's fields.
+- `type ProfileValues = unknown`: The form's values, any of them missing.
+- `type ProfileRead = { profile: HealthProfile; field?: undefined; error?: undefined } | { profile?: undefined; field: ProfileField; error: string }`: What reading the form gives: the profile, or the first field that is wrong and why (in words).
+- `interface ProfileFieldsProperties`
+
+### `@sharadox/micael-pires-web-library/profile-panel`
+
+- `ProfilePanel(properties: ProfilePanelProperties): Element`: The owner's profile (the numbers the targets and the program calendar need), kept end-to-end encrypted.
+- `interface ProfilePanelProperties`
+
+### `@sharadox/micael-pires-web-library/program-position`
+
+- `ProgramPosition(properties: ProgramPositionProperties): Element`: Where the owner is in the program today (its week and phase), from the start date in their encrypted profile.
+- `interface ProgramPositionProperties`
+
+### `@sharadox/micael-pires-web-library/progress-page`
+
+- `ProgressPage(properties: ProgressPageProperties): Element`: The Progress area, from the owner's encrypted records (read and summed on the device): streaks and the share of sessions done, sessions per week, running distance and pace, the plan's running ramp against a 10% rise, nutrient coverage over 7 and 30 days, body measurements (with the form to add one), the best set of each exercise, and pain flags.
+- `interface ProgressPageProperties`
+
+### `@sharadox/micael-pires-web-library/pull-exercise-list`
+
+- `PULL_EXERCISES: readonly TrainingExercise[]`: The pull exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/push-exercise-list`
+
+- `PUSH_EXERCISES: readonly TrainingExercise[]`: The push exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/recipe-card`
+
+- `RecipeCard(properties: RecipeCardProperties): Element`: One recipe of the plan: its drawing, title, description, Easy or Special, minutes, and one serving's energy, protein and fiber, with a link to its page.
+- `interface RecipeCardProperties`
+
+### `@sharadox/micael-pires-web-library/recipe-drawing-list`
+
+- `recipeDrawing(identifier: string): ComponentType<FoodDrawingProperties> | undefined`: The drawing of a recipe, by the identifier its picture names (`picture.source`), or undefined when there is none.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing-vessel`
+
+- `RecipeDrawingVessel(properties: RecipeDrawingVesselProperties): Element`: The dish of a recipe drawing (a bowl, a plate, a jar…), drawn inside a `FoodDrawingFrame` under the food.
+- `type RecipeDrawingVesselKind = "bowl" | "plate" | "jar" | "glass" | "box" | "tray" | "pot"`: The dish a recipe drawing is served in.
+- `type RecipeDrawingVesselProperties = unknown`
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/banana-before-training`
+
+- `BananaBeforeTrainingDrawing(properties: FoodDrawingProperties): Element`: Banana and a Spoon of Peanut Butter: an original drawing of a banana beside a spoon of peanut butter on a plate.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/banana-cacao-baked-oats`
+
+- `BananaCacaoBakedOatsDrawing(properties: FoodDrawingProperties): Element`: Banana and Cacao Baked Oats: an original drawing of a baking dish of chocolate baked oats with berries.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/banana-oat-cookies`
+
+- `BananaOatCookiesDrawing(properties: FoodDrawingProperties): Element`: Banana Oat Cookies: an original drawing of a baking tray of round oat cookies.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/banana-peanut-butter`
+
+- `BananaPeanutButterDrawing(properties: FoodDrawingProperties): Element`: Banana with Peanut Butter and Sesame: an original drawing of a banana cut lengthwise, spread with peanut butter, beside a glass.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/black-bean-sweet-potato-bowl`
+
+- `BlackBeanSweetPotatoBowlDrawing(properties: FoodDrawingProperties): Element`: Roasted Sweet Potato and Black Bean Bowl: an original drawing of a bowl of sweet potato cubes, beans and a drizzle of sauce.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/cacao-energy-balls`
+
+- `CacaoEnergyBallsDrawing(properties: FoodDrawingProperties): Element`: Cacao Energy Balls: an original drawing of a box of round cacao energy balls.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/chickpea-potato-stew`
+
+- `ChickpeaPotatoStewDrawing(properties: FoodDrawingProperties): Element`: Smoky Chickpea and Potato Stew: an original drawing of a pot of chickpea and potato stew.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/chocolate-overnight-oats`
+
+- `ChocolateOvernightOatsDrawing(properties: FoodDrawingProperties): Element`: Chocolate Overnight Oats: an original drawing of a jar of chocolate oats with banana slices on top.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/crispy-sesame-tofu`
+
+- `CrispySesameTofuDrawing(properties: FoodDrawingProperties): Element`: Crispy Sesame Tofu with Rice: an original drawing of a bowl of rice with crisp tofu cubes and chopsticks.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/hummus-vegetable-sticks`
+
+- `HummusVegetableSticksDrawing(properties: FoodDrawingProperties): Element`: Lemon Hummus with Pepper Sticks: an original drawing of a bowl of hummus with pepper sticks standing in it.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/oat-seed-bars`
+
+- `OatSeedBarsDrawing(properties: FoodDrawingProperties): Element`: Oat and Seed Bars with Cacao: an original drawing of a tray of seed bars cut in squares.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/overnight-oats-kiwi`
+
+- `OvernightOatsKiwiDrawing(properties: FoodDrawingProperties): Element`: Overnight Oats with Kiwi and Seeds: an original drawing of a jar of overnight oats topped with kiwi slices.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/pasta-black-beans-spinach`
+
+- `PastaBlackBeansSpinachDrawing(properties: FoodDrawingProperties): Element`: Fusilli with Black Beans and Spinach: an original drawing of a plate of spiral pasta with beans.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/post-run-smoothie`
+
+- `PostRunSmoothieDrawing(properties: FoodDrawingProperties): Element`: Post-Run Chocolate Smoothie: an original drawing of a tall glass of smoothie with a straw.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/red-lentil-dal`
+
+- `RedLentilDalDrawing(properties: FoodDrawingProperties): Element`: Red Lentil and Spinach Dal: an original drawing of a bowl of dal with a spoon.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/red-lentil-soup`
+
+- `RedLentilSoupDrawing(properties: FoodDrawingProperties): Element`: Red Lentil and Vegetable Soup: an original drawing of a pot of soup with steam rising.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/seed-trail-mix`
+
+- `SeedTrailMixDrawing(properties: FoodDrawingProperties): Element`: Seed and Cacao Trail Mix with a Mandarin: an original drawing of a small box of seeds and chocolate pieces with a mandarin.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/small-overnight-oats`
+
+- `SmallOvernightOatsDrawing(properties: FoodDrawingProperties): Element`: Small Overnight Oats: an original drawing of a small jar of oats with banana slices.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/spaghetti-soy-bolognese`
+
+- `SpaghettiSoyBologneseDrawing(properties: FoodDrawingProperties): Element`: Spaghetti with Textured Soy Bolognese: an original drawing of a plate of spaghetti with sauce and a fork.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/textured-soy-rice-bowl`
+
+- `TexturedSoyRiceBowlDrawing(properties: FoodDrawingProperties): Element`: Smoky Textured Soy and Rice Bowl: an original drawing of a bowl of rice under browned soy and vegetables.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/tofu-scramble-potatoes`
+
+- `TofuScramblePotatoesDrawing(properties: FoodDrawingProperties): Element`: Tofu Scramble with Spinach and Crispy Potatoes: an original drawing of a plate of scrambled tofu with potato chunks.
+
+### `@sharadox/micael-pires-web-library/recipe-drawing/usual-bowl`
+
+- `UsualBowlDrawing(properties: FoodDrawingProperties): Element`: The Usual Bowl: an original drawing of a bowl of rice with tofu cubes, beans, vegetables and seeds.
+
+### `@sharadox/micael-pires-web-library/recipe-list`
+
+- `RECIPE_LIST: readonly Recipe<"en" | "pt">[]`: Every recipe of the plan, Easy and Special, in the order of the day's meals.
+
+### `@sharadox/micael-pires-web-library/recipe-page`
+
+- `RecipePage(properties: RecipePageProperties): Element`: One recipe's own page: its drawing, Easy or Special, minutes, servings and how long it keeps; the ingredients (each linking to its food), the steps, why it is in the plan, the tips, one serving's nutrition, and the owner's own photo of it, kept end-to-end encrypted.
+- `interface RecipePageProperties`
+
+### `@sharadox/micael-pires-web-library/recipe-photo`
+
+- `RecipePhoto(properties: RecipePhotoProperties): Element`: The owner's own photo of a recipe, kept end-to-end encrypted with their records: Add Your Own Photo (JPEG, PNG or WebP up to 5 MB, the type read from the picture's bytes), Replace and Delete.
+- `interface RecipePhotoProperties`
+
+### `@sharadox/micael-pires-web-library/recipe/banana-before-training`
+
+- `BANANA_BEFORE_TRAINING_RECIPE: Recipe<"en" | "pt">`: Banana and a Spoon of Peanut Butter: an Easy recipe for before-training (1 serving, 1 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/banana-cacao-baked-oats`
+
+- `BANANA_CACAO_BAKED_OATS_RECIPE: Recipe<"en" | "pt">`: Banana and Cacao Baked Oats: a Special recipe for breakfast-after-training (2 servings, 10 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/banana-oat-cookies`
+
+- `BANANA_OAT_COOKIES_RECIPE: Recipe<"en" | "pt">`: Banana Oat Cookies: a Special recipe for before-training, afternoon-snack (6 servings, 10 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/banana-peanut-butter`
+
+- `BANANA_PEANUT_BUTTER_RECIPE: Recipe<"en" | "pt">`: Banana with Peanut Butter and Sesame: an Easy recipe for morning-snack, afternoon-snack (1 serving, 2 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/black-bean-sweet-potato-bowl`
+
+- `BLACK_BEAN_SWEET_POTATO_BOWL_RECIPE: Recipe<"en" | "pt">`: Roasted Sweet Potato and Black Bean Bowl: a Special recipe for lunch (2 servings, 15 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/cacao-energy-balls`
+
+- `CACAO_ENERGY_BALLS_RECIPE: Recipe<"en" | "pt">`: Cacao Energy Balls: a Special recipe for before-training, morning-snack, afternoon-snack (8 servings, 20 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/chickpea-potato-stew`
+
+- `CHICKPEA_POTATO_STEW_RECIPE: Recipe<"en" | "pt">`: Smoky Chickpea and Potato Stew: a Special recipe for dinner (4 servings, 15 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/chocolate-overnight-oats`
+
+- `CHOCOLATE_OVERNIGHT_OATS_RECIPE: Recipe<"en" | "pt">`: Chocolate Overnight Oats: an Easy recipe for breakfast-after-training (1 serving, 5 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/crispy-sesame-tofu`
+
+- `CRISPY_SESAME_TOFU_RECIPE: Recipe<"en" | "pt">`: Crispy Sesame Tofu with Rice: a Special recipe for lunch, dinner (2 servings, 20 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/hummus-vegetable-sticks`
+
+- `HUMMUS_VEGETABLE_STICKS_RECIPE: Recipe<"en" | "pt">`: Lemon Hummus with Pepper Sticks: a Special recipe for morning-snack, afternoon-snack (4 servings, 20 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/oat-seed-bars`
+
+- `OAT_SEED_BARS_RECIPE: Recipe<"en" | "pt">`: Oat and Seed Bars with Cacao: a Special recipe for morning-snack, afternoon-snack (8 servings, 15 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/overnight-oats-kiwi`
+
+- `OVERNIGHT_OATS_KIWI_RECIPE: Recipe<"en" | "pt">`: Overnight Oats with Kiwi and Seeds: an Easy recipe for breakfast-after-training (1 serving, 5 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/pasta-black-beans-spinach`
+
+- `PASTA_BLACK_BEANS_SPINACH_RECIPE: Recipe<"en" | "pt">`: Fusilli with Black Beans and Spinach: an Easy recipe for lunch, dinner (1 serving, 8 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/post-run-smoothie`
+
+- `POST_RUN_SMOOTHIE_RECIPE: Recipe<"en" | "pt">`: Post-Run Chocolate Smoothie: an Easy recipe for breakfast-after-training, morning-snack (1 serving, 5 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/red-lentil-dal`
+
+- `RED_LENTIL_DAL_RECIPE: Recipe<"en" | "pt">`: Red Lentil and Spinach Dal: a Special recipe for lunch, dinner (4 servings, 20 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/red-lentil-soup`
+
+- `RED_LENTIL_SOUP_RECIPE: Recipe<"en" | "pt">`: Red Lentil and Vegetable Soup: an Easy recipe for dinner (4 servings, 8 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/seed-trail-mix`
+
+- `SEED_TRAIL_MIX_RECIPE: Recipe<"en" | "pt">`: Seed and Cacao Trail Mix with a Mandarin: an Easy recipe for morning-snack, afternoon-snack (5 servings, 5 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/small-overnight-oats`
+
+- `SMALL_OVERNIGHT_OATS_RECIPE: Recipe<"en" | "pt">`: Small Overnight Oats: an Easy recipe for before-training (1 serving, 2 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/spaghetti-soy-bolognese`
+
+- `SPAGHETTI_SOY_BOLOGNESE_RECIPE: Recipe<"en" | "pt">`: Spaghetti with Textured Soy Bolognese: a Special recipe for lunch, dinner (4 servings, 20 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/textured-soy-rice-bowl`
+
+- `TEXTURED_SOY_RICE_BOWL_RECIPE: Recipe<"en" | "pt">`: Smoky Textured Soy and Rice Bowl: an Easy recipe for lunch, dinner (3 servings, 10 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/tofu-scramble-potatoes`
+
+- `TOFU_SCRAMBLE_POTATOES_RECIPE: Recipe<"en" | "pt">`: Tofu Scramble with Spinach and Crispy Potatoes: a Special recipe for breakfast-after-training (2 servings, 25 minutes of work).
+
+### `@sharadox/micael-pires-web-library/recipe/usual-bowl`
+
+- `USUAL_BOWL_RECIPE: Recipe<"en" | "pt">`: The Usual Bowl: an Easy recipe for lunch, dinner (1 serving, 8 minutes of work).
+
+### `@sharadox/micael-pires-web-library/records-gate`
+
+- `RecordsGate(properties: RecordsGateProperties): string | number | bigint | boolean | Element | Iterable<ReactNode, any, any> | Promise<AwaitedReactNode> | null | undefined`: Shows a section of the owner's records only once they are open, and says plainly why not otherwise: still opening (the section's fallback, its cards without their values), locked ("Your Data Is Locked", with "Use Your Recovery Phrase"), never set up (Set Up Encryption) or impossible in this browser.
+- `interface RecordsGateProperties`
+
+### `@sharadox/micael-pires-web-library/run-entry`
+
+- `RunEntry(properties: RunEntryProperties): Element`: Writes down a day's runs as they went: distance and time give the pace (shown as it is typed), Add Run keeps it, and the day's runs are listed with their pace and a Delete button.
+- `interface RunEntryProperties`
+
+### `@sharadox/micael-pires-web-library/sensitive-string-check`
+
+- `findSensitiveString(value: unknown, path?: string, key?: string): string | undefined`: Where, in a JSON value, the first string that looks like a credential is: a wallet address (Bitcoin, Ethereum, Solana, Tron…), an extended public or private key (xpub, zpub…), an IBAN or account number, or an exchange's transaction id, alone or inside a sentence.
+
+### `@sharadox/micael-pires-web-library/session-checklist`
+
+- `SessionChecklist(properties: SessionChecklistProperties): Element`: One training session of a day as a checklist: each block in order, each exercise with its small moving drawing, its dose for this phase and one checkbox per set (what was done typed beside it, if it differs), then the session's progress, Session Done, pain 0–10 and effort 1–10.
+- `interface SessionChecklistProperties`
+
+### `@sharadox/micael-pires-web-library/shopping-card`
+
+- `ShoppingCard(properties: ShoppingCardProperties): Element`: Seven days of shopping, by aisle: today's chosen recipes once the records are open (the default Easy ones until then, which are the plan itself, nothing about the owner), each food's grams and portions, and the foods the plan adds to the owner's usual shopping marked.
+- `interface ShoppingCardProperties`
+
+### `@sharadox/micael-pires-web-library/source-list`
+
+- `SourceList(properties: SourceListProperties): Element`: The studies and guidelines behind the plan: each title linking to where it can be read (in a new tab), its authors, publication and year, and what the plan takes from it.
+- `interface SourceListProperties`
+
+### `@sharadox/micael-pires-web-library/today-page`
+
+- `TodayPage(properties: TodayPageProperties): Element`: Today, as checklists: the date, the program week and phase, the day's training sessions (set by set, with pain and effort and the stop guidance), a run entry on run days, the meals with their Easy or Special choice, the habits, and how far the meals ticked so far go toward the daily targets.
+- `interface TodayPageProperties`
+
+### `@sharadox/micael-pires-web-library/training-block-text`
+
+- `MAIN_BLOCK: BlockText`: The identifier, title, description and format of the main block every strength session shares.
+- `FINISHER_BLOCK: BlockText`: The identifier, title, description and format of the finisher circuit every strength session shares.
+
+### `@sharadox/micael-pires-web-library/training-block/lower-body-cool-down`
+
+- `LOWER_BODY_COOL_DOWN: Block<TrainingLocale>`: The cool-down of the leg days (about 6 minutes): the front of the hip and thigh, the hamstrings, the hips and the ankles, held long enough to count as flexibility work (30 seconds or more).
+
+### `@sharadox/micael-pires-web-library/training-block/lower-body-warm-up`
+
+- `LOWER_BODY_WARM_UP: Block<TrainingLocale>`: The warm-up of the leg days (about 7 minutes): the body warm, then ankle, knee and hip care, and the glutes and trunk switched on so they share the work with the knees.
+
+### `@sharadox/micael-pires-web-library/training-block/upper-body-cool-down`
+
+- `UPPER_BODY_COOL_DOWN: Block<TrainingLocale>`: The cool-down of the push and pull days (about 5 minutes): shoulders, upper back and neck, the parts a day at the computer stiffens most.
+
+### `@sharadox/micael-pires-web-library/training-block/upper-body-warm-up`
+
+- `UPPER_BODY_WARM_UP: Block<TrainingLocale>`: The warm-up of the push and pull days (about 6 minutes): the body warm, the shoulders and wrists moving, and the ankle, knee and hip care every session starts with.
+
+### `@sharadox/micael-pires-web-library/training-block/walk-cool-down`
+
+- `WALK_COOL_DOWN: Block<TrainingLocale>`: The cool-down of every run: walk home easy, then the calves, ankles and hamstrings, which every running step loads.
+
+### `@sharadox/micael-pires-web-library/training-block/walk-warm-up`
+
+- `WALK_WARM_UP: Block<TrainingLocale>`: The warm-up of every run: five minutes of brisk walking, then leg swings and ankle rocks, so the first running steps land on warm tendons.
+
+### `@sharadox/micael-pires-web-library/training-guidance`
+
+- `TRAINING_GUIDANCE: readonly TrainingGuidance[]`: The short texts the training application shows beside the plan: how to use it, the pain rule, when to see a physiotherapist, how to progress, deloads, warming up, breathing, running, pulling without a bar, rest, sleep, and that none of it is medical advice.
+- `type TrainingGuidance = unknown`: A short text the training application shows: a title and a few paragraphs.
+
+### `@sharadox/micael-pires-web-library/training-page`
+
+- `TrainingPage(properties: TrainingPageProperties): Element`: The Training area: the week (each day's sessions, start times and minutes), the phases (and where the owner is, from their encrypted profile), the exercise library by category, the guidance and the sources.
+- `interface TrainingPageProperties`
+
+### `@sharadox/micael-pires-web-library/training-phase`
+
+- `TRAINING_PHASES: readonly Phase<TrainingLocale>[]`: The fifteen weeks of the plan: three training phases of four weeks, each followed by a lighter deload week.
+
+### `@sharadox/micael-pires-web-library/training-program`
+
+- `TRAINING_PROGRAM: Program<TrainingLocale>`: The owner's training program: push, pull and legs twice a week at 05:00, at home with no equipment, each strength session paired with running, mobility or agility, and Sunday free.
+
+### `@sharadox/micael-pires-web-library/training-session/boxing-footwork`
+
+- `BOXING_FOOTWORK: Session<TrainingLocale>`: Saturday's agility after Legs B: a boxer's stance and footwork, low impact, building quick, light feet.
+
+### `@sharadox/micael-pires-web-library/training-session/friday-long-run`
+
+- `FRIDAY_LONG_RUN: Session<TrainingLocale>`: Friday's longest run of the week, after Pull B: always 30 minutes, with more of them spent running phase by phase.
+
+### `@sharadox/micael-pires-web-library/training-session/leg-mobility`
+
+- `LEG_MOBILITY: Session<TrainingLocale>`: Wednesday's mobility after Legs A: longer holds for the hips, thighs, ankles and shoulders.
+
+### `@sharadox/micael-pires-web-library/training-session/legs-a`
+
+- `LEGS_A: Session<TrainingLocale>`: Wednesday's Legs A: knee-friendly leg strength, squatting to a chair first, hips and hamstrings sharing the work.
+
+### `@sharadox/micael-pires-web-library/training-session/legs-b`
+
+- `LEGS_B: Session<TrainingLocale>`: Saturday's Legs B: one leg at a time, balance, and the tendons running asks the most of (calves, shins, adductors).
+
+### `@sharadox/micael-pires-web-library/training-session/mobility-flow`
+
+- `MOBILITY_FLOW: Session<TrainingLocale>`: Tuesday's mobility flow after Pull A: two slow rounds through the spine, hips, shoulders, neck and wrists.
+
+### `@sharadox/micael-pires-web-library/training-session/monday-run`
+
+- `MONDAY_RUN: Session<TrainingLocale>`: Monday's easy run, after Push A: walk–run in the first phases, a short continuous easy run in the last.
+
+### `@sharadox/micael-pires-web-library/training-session/pull-a`
+
+- `PULL_A: Session<TrainingLocale>`: Tuesday's Pull A: pulling strength for the back and arms with what a home offers: a table, a door and a towel.
+
+### `@sharadox/micael-pires-web-library/training-session/pull-b`
+
+- `PULL_B: Session<TrainingLocale>`: Friday's Pull B: pulling volume and grip, shorter than Pull A because the week's longest run follows it.
+
+### `@sharadox/micael-pires-web-library/training-session/push-a`
+
+- `PUSH_A: Session<TrainingLocale>`: Monday's Push A: pressing strength (chest, shoulders, triceps) with fewer, harder repetitions and long rests.
+
+### `@sharadox/micael-pires-web-library/training-session/push-b`
+
+- `PUSH_B: Session<TrainingLocale>`: Thursday's Push B: pressing endurance and volume, more repetitions of easier versions, and shadow boxing to finish.
+
+### `@sharadox/micael-pires-web-library/training-session/saturday-walk`
+
+- `SATURDAY_WALK: Session<TrainingLocale>`: Saturday's walk: thirty brisk minutes outdoors, away from the screen, up a hill if there is one.
+
+### `@sharadox/micael-pires-web-library/training-session/sunday-rest`
+
+- `SUNDAY_REST: Session<TrainingLocale>`: Sunday's rest: nothing required, with an optional easy walk and ten minutes of gentle mobility.
+
+### `@sharadox/micael-pires-web-library/training-session/thursday-run`
+
+- `THURSDAY_RUN: Session<TrainingLocale>`: Thursday's easy run, after Push B, with a few strides from the Build phase on.
+
+### `@sharadox/micael-pires-web-library/training-session/tuesday-walk`
+
+- `TUESDAY_WALK: Session<TrainingLocale>`: Tuesday's walk: thirty brisk minutes outdoors, away from the screen, before work.
+
+### `@sharadox/micael-pires-web-library/training-session/wednesday-walk`
+
+- `WEDNESDAY_WALK: Session<TrainingLocale>`: Wednesday's walk: thirty brisk minutes outdoors, away from the screen, before work.
+
+### `@sharadox/micael-pires-web-library/training-source`
+
+- `TRAINING_SOURCES: readonly TrainingSource[]`: The studies and guidelines behind the training plan, each with what the plan takes from it.
+- `type TrainingSource = unknown`: A study or guideline the training plan leans on.
+
+### `@sharadox/micael-pires-web-library/vault-dialog`
+
+- `SetUpDialog(properties: SetUpDialogProperties): Element`: Sets up the encryption of the owner's records, without a step to skip: the 24 recovery words with the warning that nobody can recover them, a text file of them to keep (and a copy button), "I Understand That Sharadox Can't Recover My Data", three of the words typed back, and "Keep This Device Unlocked".
+- `UnlockDialog(properties: UnlockDialogProperties): Element`: Opens the owner's records with the 24-word recovery phrase, and keeps this device unlocked when asked.
+- `type SetUpDialogProperties = unknown`
+- `type UnlockDialogProperties = unknown`
+
+### `@sharadox/micael-pires-web-library/vault-error`
+
+- `class VaultLockedError extends Error`: The records stay locked: the recovery phrase doesn't open them, or they were locked and must be opened again.
+- `class VaultReadError extends Error`: One record can't be read: its ciphertext or its signature was changed, or what it holds isn't a record.
+- `class VaultImportError extends Error`: An export file was refused: not an export of these records, or one of its records was changed.
+
+### `@sharadox/micael-pires-web-library/warm-up-exercise-list`
+
+- `WARM_UP_EXERCISES: readonly TrainingExercise[]`: The warm up exercises of the plan, from the easiest to the hardest.
+
+### `@sharadox/micael-pires-web-library/word-fill`
+
+- `fillWords(text: string, values: Readonly<Record<string, string | number>>): string`: Puts values into a text's places, written `{name}`; a place without a value stays as it is.
